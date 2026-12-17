@@ -27,6 +27,16 @@ npm run preview
   - It marks the nav link of the section you're in.
   - It gives a section that ends between one and a half and two screens the whole two on phones and tablets, so the next one never peeks in at its foot.
   - It loads the live hero.
+  - It loads `src/fx.js`, the page's GSAP layer, only when motion is allowed. That layer adds:
+    - a trailing cursor that stretches as it moves and opens into a lens over pictures;
+    - magnetic buttons and nav words;
+    - a liquid fill and a press ripple on the primary button;
+    - a water ripple on the photographs, from an SVG displacement filter;
+    - SplitText line reveals on the headings, with staggered rows under them;
+    - photographs that open out of a frame and move slower than the page as you scroll;
+    - a letterbox that parts on load, a scroll hairline, a hero that drifts as you scroll away, and the dark Experience band opening out of a framed card.
+
+    On top of the kit's transforms it moves things only through the `translate` and `scale` properties.
 - **The design system** is the tasteskill kit in `public/kit/`: grid, type scale, nav, footer, buttons, the hover layer, the hero's entrance and two scroll moments (DateMate's photo chapters and the Inventory picture that develops in). The real tool icons are in `public/icons/`.
 
 ## The 3D phone

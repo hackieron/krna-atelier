@@ -18,5 +18,10 @@
     "check": "phone-number",
     "target": "+63 926 271 1181",
     "reason": "the owner's own mobile number, given in the brief (src/data.js) and printed on the original edition; this is the owner's real portfolio, not a client stand-in"
+  },
+  {
+    "check": "effect-kind",
+    "target": "the page",
+    "reason": "the owner asked for GSAP scroll reveals and cinematic scroll motion on this portfolio; it is a software developer's own site, the kind of technical subject the check allows them for, and fx.js never loads under reduced motion"
   }
 ]

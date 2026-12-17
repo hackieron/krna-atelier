@@ -1,8 +1,8 @@
 // The atelier page's own script, after the kit's (system.js, motion.js,
-// layout.js). Three small jobs: the footer's local time, the nav marking the
-// section you are in, and the live 3D lineup in the hero, which loads
-// Three.js only when it will be shown (motion allowed, WebGL 2 available),
-// so a reduced-motion visit never downloads it.
+// layout.js). A few small jobs: the footer's local time, the nav marking the
+// section you are in, and two imports made only when motion is allowed: the
+// live 3D lineup in the hero (Three.js, and only with WebGL 2) and the page's
+// GSAP layer (fx.js), so a reduced-motion visit downloads neither.
 const clock = document.querySelector("[data-atelier-clock]");
 if (clock) {
   const time = new Intl.DateTimeFormat("en-GB", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Manila" });
@@ -76,3 +76,8 @@ const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 if (stage && !still && "WebGL2RenderingContext" in window) {
   import("./hero.js").then((m) => m.mount(stage)).catch((e) => console.warn("atelier: hero", e));
 }
+
+// The cursor, the magnetic and liquid controls, the reveals and the
+// scroll-driven shots (fx.js), on GSAP, which loads only when motion is
+// allowed.
+if (!still) import("./fx.js").then((m) => m.mount()).catch((e) => console.warn("atelier: fx", e));
