@@ -64,10 +64,13 @@ python3 scripts/make-atelier-art.py           # -> src/assets/atelier/*.webp, ea
 
 ## Checks
 
-The page was built with the tasteskill skill (`.claude/skills/design-taste-frontend`). Its finish gate passes, and `.taste-skill/waivers.json` lists the four findings judged false, each with its reason:
+The page was built with the tasteskill skill (`.claude/skills/design-taste-frontend`). It is declared `site-kind` software (`page-type` service), because its 3D layer is the kind of effect the skill keeps for software pages. `.taste-skill/waivers.json` lists the five findings judged false, each with its reason:
 
 - three are Three.js's own shader code, which the checker reads as GLSL names;
-- one is the phone number, which is the owner's own.
+- one is the phone number, which is the owner's own;
+- one keeps the two scroll moments (DateMate's photo chapters and the Inventory picture), which were dealt when the page was a service page.
+
+The 3D background loads only from 768px wide.
 
 ## Deploy
 

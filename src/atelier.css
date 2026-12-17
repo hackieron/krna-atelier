@@ -141,9 +141,9 @@
 .fx-on .btn--primary:hover { box-shadow: 0 5px 0 0 color-mix(in oklab, var(--action) 62%, black), 0 18px 26px -12px rgb(30 26 22 / 0.55); }
 .fx-on .btn--primary:active { box-shadow: 0 1px 0 0 color-mix(in oklab, var(--action) 62%, black), 0 6px 10px -8px rgb(30 26 22 / 0.5); }
 
-/* the 3D objects behind the page (scene.js) */
-.atelier-scene { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
-.atelier-scene.is-live { opacity: 1; }
+/* the 3D objects behind the page (scene.js): one canvas.layer per section, which the kit places */
+.atelier-layer { pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
+.atelier-layer.is-live { opacity: 1; }
 .fx-on :is(.atelier-photo, .close__media) > img.is-liquid { filter: url(#fx-liquid); }
 .fx-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 

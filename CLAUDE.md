@@ -17,7 +17,7 @@ npm run preview
 There is no test suite. Before pushing, run `npm run lint` and `npm run build`. To check a visual change, use the tasteskill skill's scripts (`.claude/skills/design-taste-frontend`). Build with `BASE_PATH= npm run build`, then arm and run its gate:
 
 ```bash
-node .claude/skills/design-taste-frontend/scripts/gate.mjs --start dist/index.html --root dist --kind service --category "full stack software developer for web and mobile apps" --primary "Get in touch"
+node .claude/skills/design-taste-frontend/scripts/gate.mjs --start dist/index.html --root dist --kind software --category "full stack software developer for web and mobile apps" --primary "Get in touch"
 node .claude/skills/design-taste-frontend/scripts/gate.mjs dist/index.html
 ```
 

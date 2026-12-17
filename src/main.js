@@ -78,8 +78,9 @@ if (stage && !still && "WebGL2RenderingContext" in window) {
   import("./hero.js").then((m) => m.mount(stage)).catch((e) => console.warn("atelier: hero", e));
 }
 
-// The 3D objects behind the page (scene.js), on the same terms as the hero.
-if (!still && "WebGL2RenderingContext" in window) {
+// The 3D objects behind the page (scene.js), on the same terms as the hero,
+// and only from a tablet up: on a phone they would sit on the words.
+if (!still && "WebGL2RenderingContext" in window && matchMedia("(min-width: 768px)").matches) {
   import("./scene.js").then((m) => m.mount()).catch((e) => console.warn("atelier: scene", e));
 }
 

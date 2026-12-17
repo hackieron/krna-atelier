@@ -2,18 +2,22 @@
 // pearl objects that live in the page's quiet corners (beside the hero's
 // lineup, under About's figures, above the DateMate chapters, in Stack's empty
 // lower half) and at its edges, where they peek out from behind the pictures.
-// One fixed WebGL canvas, a background layer in the hero, sits under
-// everything. Each object is pinned to a
+// One WebGL renderer draws the scene off the page at the size of the
+// screen. Every section (and the footer) holds a 2D canvas as its background
+// layer (the kit's canvas.layer, under its .wrap), and each frame the part of
+// the drawing that lies over a section is copied into that section's layer.
+// The field reads as one space, while each layer stays inside its own
+// section. Each object is pinned to a
 // spot in its section and scrolls with it, a little faster or slower than the
 // page by its depth, so the scatter reads as layers of space. The pointer
 // pushes an object away when it comes close and tilts the whole field, and
 // a fast scroll spins it. One of them, under About, is a drop of liquid metal
 // whose surface ripples on its own.
 //
-// main.js loads this only when motion is allowed and WebGL 2 exists. Three.js
+// main.js loads this only when motion is allowed, WebGL 2 exists and the
+// screen is 768px or wider. Three.js
 // is shared with the hero's chunk, so it is downloaded once. The canvas draws
-// nothing while the tab is hidden, and the dark bands (Experience and the
-// footer) cover it, which hides whatever drifts behind them.
+// nothing while the tab is hidden.
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
@@ -61,11 +65,37 @@ const SHAPES = {
 
 export function mount() {
   const canvas = document.createElement("canvas");
-  canvas.className = "atelier-scene";
-  canvas.setAttribute("aria-hidden", "true");
-  // A background layer of the first section, fixed to the screen: the hero
-  // holds it so the page stays nav, sections and footer.
-  (document.querySelector("main > section.hero") ?? document.body).prepend(canvas);
+  const layers = [...document.querySelectorAll("main > section, footer.closing")].map((sec) => {
+    const c = document.createElement("canvas");
+    c.className = "layer atelier-layer";
+    c.setAttribute("aria-hidden", "true");
+    sec.prepend(c);
+    return { sec, c, ctx: c.getContext("2d"), last: null };
+  });
+  if (!layers.length) return;
+  // Each layer keeps one backing pixel per CSS pixel, which is plenty for
+  // soft metal and keeps the memory of nine full-section canvases small.
+  const sizeLayers = () => {
+    for (const L of layers) {
+      L.c.width = L.sec.offsetWidth;
+      L.c.height = L.sec.offsetHeight;
+      L.last = null;
+    }
+  };
+  const copy = (w, h) => {
+    const pr = renderer.getPixelRatio();
+    for (const L of layers) {
+      if (L.last) L.ctx.clearRect(0, L.last[0] - 1, L.c.width, L.last[1] + 2);
+      L.last = null;
+      const r = L.sec.getBoundingClientRect();
+      const top = Math.max(0, r.top);
+      const bottom = Math.min(h, r.bottom);
+      if (bottom <= top) continue;
+      const y = top - r.top;
+      L.ctx.drawImage(canvas, 0, top * pr, w * pr, (bottom - top) * pr, 0, y, L.c.width, bottom - top);
+      L.last = [y, bottom - top];
+    }
+  };
 
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
@@ -103,6 +133,7 @@ export function mount() {
     const w = innerWidth;
     const h = innerHeight;
     renderer.setSize(w, h, false);
+    sizeLayers();
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     worldPerPx = (2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) / h;
@@ -209,8 +240,9 @@ export function mount() {
       if (it.base) ripple(it, t);
     }
     renderer.render(scene, camera);
+    copy(w, h);
   };
   renderer.setAnimationLoop(frame);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) clock.getDelta(); });
-  canvas.classList.add("is-live");
+  for (const L of layers) L.c.classList.add("is-live");
 }
