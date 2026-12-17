@@ -1,10 +1,9 @@
-// The pages are written in React (src/Atelier.jsx and src/Ruin.jsx, with
+// The pages are written in React (src/Classic.jsx and src/Ruin.jsx, with
 // their content from src/data.js), but they ship as plain, finished HTML
-// rather than React apps: the taste kit in public/kit runs over static
-// markup, and every page reads complete with scripts off.
+// rather than React apps: every page reads complete with scripts off.
 //
 // This plugin fills a page's body marker with its render before Vite
-// processes the HTML: <!--atelier:body--> with src/render.jsx and
+// processes the HTML: <!--classic:body--> with src/classic/render.jsx and
 // <!--ruin:body--> with src/ruin/render.jsx. A marker can carry options for
 // its render as key=value words (<!--ruin:body classic=%BASE_URL%classic/-->).
 // Rendering before Vite means the
@@ -15,7 +14,7 @@
 import { createServer } from "vite";
 import react from "@vitejs/plugin-react";
 
-const ENTRIES = { atelier: "/src/render.jsx", ruin: "/src/ruin/render.jsx" };
+const ENTRIES = { classic: "/src/classic/render.jsx", ruin: "/src/ruin/render.jsx" };
 const MARKER = /<!--(\w+):body((?:\s+[\w-]+=\S+?)*)\s*-->/;
 
 export default function atelier({ alias } = {}) {

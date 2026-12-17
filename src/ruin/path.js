@@ -18,6 +18,7 @@
 // the stars), and each chamber keeps its extent along the walk.
 import { workflow } from "@/data.js";
 import { EYE } from "./corridor.js";
+import { COLOURS } from "./colours.js";
 import * as threshold from "./chambers/threshold.js";
 import * as tablets from "./chambers/tablets.js";
 import * as service from "./chambers/service.js";
@@ -29,12 +30,9 @@ import * as exit from "./chambers/exit.js";
 const ORDER = [threshold, tablets, service, works, tools, shrine, exit];
 const TUNNELS = [0, 9, 6, 6, 6, 6, 4]; // the tunnel before each chamber
 
-// The colour each chamber's lost technology glows in (the circuit veins in its
-// walls, the conduits in the tunnel that leads to it, its runes and
-// holo-glyphs): none at the door, gold for who I am, red for the work
-// history's traps, cyan for the holograms, green for the stack, the five
-// assistants' own colours in the Shrine, starlight on the way out.
-export const COLOURS = [null, 0xffb43a, 0xff2a3a, 0x22e8ff, 0x3dff8a, 0xb48cff, 0xdfe8ff];
+// The colour each chamber's lost technology glows in lives in colours.js,
+// which has no Three.js in it, so the 2D ruin (the classic page) shares it.
+export { COLOURS };
 
 export async function buildPath(ctx, onProgress = () => {}) {
   const steps = [];
