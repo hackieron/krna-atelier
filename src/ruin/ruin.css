@@ -39,7 +39,7 @@ button { font: inherit; color: inherit; }
   pointer-events: none; transition: opacity 0.8s var(--ease);
 }
 .ruin-hud > * { pointer-events: auto; }
-body:not(.is-walking) .ruin-hud, body:not(.is-walking) .ruin-rail, body:not(.is-walking) .ruin-steps, body:not(.is-walking) .ruin-hint { opacity: 0; pointer-events: none; }
+body:not(.is-walking) .ruin-hud, body:not(.is-walking) .ruin-rail, body:not(.is-walking) .ruin-steps, body:not(.is-walking) .ruin-hint, body:not(.is-walking) .ruin-side { opacity: 0; pointer-events: none; }
 .ruin-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
 .ruin-brand__mark {
   font-family: var(--title); font-weight: 700; font-size: 13px; letter-spacing: 0.2em; color: var(--gold);
@@ -81,8 +81,145 @@ body:not(.is-walking) .ruin-hud, body:not(.is-walking) .ruin-rail, body:not(.is-
 }
 .ruin-mode button:hover { color: var(--bone); }
 .ruin-mode button[aria-pressed="true"] { color: var(--soot); background: var(--gold); font-weight: 700; }
-/* roaming free, the ruin itself can be dragged round */
+/* roaming free, the ruin itself can be dragged round (or, with a mouse,
+   clicked to take the pointer) */
 body[data-walk="free"] .ruin-canvas { cursor: grab; }
+body.wants-lock .ruin-canvas { cursor: pointer; }
+
+/* the crosshair, while the pointer is locked: a dot that opens into a gold
+   ring over anything that can be read */
+.ruin-aim { position: fixed; left: 50%; top: 50%; z-index: 3; width: 24px; height: 24px; translate: -50% -50%; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
+.ruin-aim::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: var(--bone); box-shadow: 0 0 6px #000; transition: background 0.2s; }
+.ruin-aim::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid var(--gold); box-shadow: 0 0 12px rgba(230, 150, 60, 0.5); scale: 0.4; opacity: 0; transition: scale 0.25s var(--ease), opacity 0.25s; }
+body.is-locked .ruin-aim { opacity: 0.9; }
+.ruin-aim.is-on::before { background: var(--gold); }
+.ruin-aim.is-on::after { scale: 1; opacity: 1; }
+.ruin-lockhint {
+  position: fixed; left: 50%; top: 50%; z-index: 3; translate: -50% -50%; margin: 0; padding: 14px 26px 15px;
+  display: grid; gap: 4px; text-align: center; pointer-events: none; opacity: 0; transition: opacity 0.5s var(--ease);
+  border: 1px solid color-mix(in oklab, var(--gold) 50%, transparent); border-radius: 14px; background: rgba(10, 7, 5, 0.62); backdrop-filter: blur(6px);
+}
+body.wants-lock .ruin-lockhint { opacity: 1; }
+.ruin-lockhint__main { font-family: var(--title); font-weight: 700; font-size: 13px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--bone); }
+.ruin-lockhint__sub { font-size: 16px; font-style: italic; color: var(--bone-dim); }
+
+/* --- down the left side: the keys, then the map -------------------------- */
+.ruin-side {
+  position: fixed; z-index: 3; left: clamp(16px, 2.4vw, 32px); top: calc(max(18px, env(safe-area-inset-top)) + 66px);
+  width: 252px; display: grid; gap: 14px; transition: opacity 0.8s var(--ease);
+}
+.ruin-keys { display: grid; grid-template-columns: auto auto; justify-content: space-between; align-items: center; row-gap: 8px; pointer-events: none; }
+.ruin-keys__set { display: grid; grid-template-columns: repeat(3, 36px); grid-template-rows: 36px 36px; gap: 4px; }
+.ruin-keys__set .ruin-key { grid-row: 2; }
+.ruin-keys__set .ruin-key--up { grid-row: 1; grid-column: 2; }
+.ruin-key {
+  display: grid; place-items: center; min-width: 36px; height: 36px; padding: 0 8px;
+  border: 1px solid color-mix(in oklab, var(--bone) 30%, transparent); border-radius: 8px;
+  background: rgba(12, 8, 6, 0.6); backdrop-filter: blur(6px); box-shadow: 0 3px 0 rgba(234, 223, 200, 0.16);
+  font-family: system-ui, sans-serif; font-weight: 600; font-size: 12px; letter-spacing: 0.04em; color: var(--bone-dim);
+  transition: background 0.12s, color 0.12s, border-color 0.12s, translate 0.12s, box-shadow 0.2s, opacity 0.3s;
+}
+.ruin-key svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.ruin-key--wide { width: 116px; }
+.ruin-key.is-down {
+  translate: 0 3px; color: var(--soot); background: var(--gold); border-color: var(--gold);
+  box-shadow: 0 0 0 rgba(234, 223, 200, 0), 0 0 20px rgba(230, 150, 60, 0.55);
+}
+/* on the path Shift does nothing */
+body[data-walk="path"] .ruin-key[data-key="Shift"] { opacity: 0.35; }
+.ruin-keys__note { margin: 0; justify-self: center; font-family: var(--title); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--bone-dim); text-shadow: 0 1px 8px #000; }
+
+.ruin-map {
+  overflow: hidden; border: 1px solid color-mix(in oklab, var(--bone) 22%, transparent); border-radius: 16px;
+  background: rgba(10, 7, 5, 0.64); backdrop-filter: blur(8px); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+}
+.ruin-map__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 7px 6px 13px; border-bottom: 1px solid color-mix(in oklab, var(--bone) 12%, transparent); }
+.ruin-map__where { margin: 0; font-family: var(--title); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--bone); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ruin-map__where [data-map-num] { color: var(--gold); margin-right: 4px; }
+.ruin-map__open {
+  display: grid; place-items: center; flex: none; width: 30px; height: 30px; cursor: pointer; border-radius: 50%;
+  border: 1px solid color-mix(in oklab, var(--bone) 25%, transparent); background: none; color: var(--bone-dim); transition: border-color 0.3s, color 0.3s;
+}
+.ruin-map__open:hover { border-color: var(--gold); color: var(--bone); }
+.ruin-map__open svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.ruin-map__canvas { display: block; width: 100%; height: clamp(150px, 27vh, 232px); cursor: zoom-in; }
+.ruin-map__foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; padding: 6px 13px 8px;
+  border-top: 1px solid color-mix(in oklab, var(--bone) 12%, transparent);
+  font-family: var(--title); font-size: 9.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--bone-dim);
+}
+.ruin-map kbd, .ruin-atlas kbd {
+  display: inline-block; min-width: 1.8em; margin-right: 4px; padding: 0 4px; text-align: center; vertical-align: 1px;
+  font-family: system-ui, sans-serif; font-weight: 600; font-size: 10px; line-height: 1.7; letter-spacing: 0; color: var(--bone);
+  border: 1px solid color-mix(in oklab, var(--bone) 35%, transparent); border-bottom-width: 2px; border-radius: 4px;
+}
+/* a touch screen has no keys to show */
+@media (pointer: coarse) {
+  .ruin-keys { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+/* a short screen gives the map less height */
+@media (max-height: 640px) {
+  .ruin-side { gap: 10px; top: calc(max(18px, env(safe-area-inset-top)) + 56px); }
+  .ruin-key { height: 30px; min-width: 30px; }
+  .ruin-keys__set { grid-template-columns: repeat(3, 30px); grid-template-rows: 30px 30px; }
+  .ruin-key--wide { width: 98px; }
+}
+
+/* --- the full map ------------------------------------------------------------ */
+.ruin-atlas {
+  width: min(1280px, calc(100vw - 32px)); height: min(840px, calc(100dvh - 32px)); max-width: none; max-height: none; padding: 0; overflow: hidden;
+  border: 1px solid color-mix(in oklab, var(--gold) 40%, transparent); border-radius: 18px; color: var(--bone);
+  background: radial-gradient(ellipse 80% 90% at 38% 50%, #1b130d, #0b0806 78%);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.7);
+  opacity: 0; translate: 0 16px; transition: opacity 0.4s var(--ease), translate 0.5s var(--ease), overlay 0.4s allow-discrete, display 0.4s allow-discrete;
+}
+.ruin-atlas[open] { display: grid; grid-template-columns: minmax(0, 1fr) 312px; opacity: 1; translate: 0 0; }
+@starting-style { .ruin-atlas[open] { opacity: 0; translate: 0 16px; } }
+.ruin-atlas::backdrop { background: rgba(4, 2, 1, 0.66); backdrop-filter: blur(4px); }
+.ruin-atlas__map { position: relative; min-width: 0; min-height: 0; }
+.ruin-atlas__canvas { display: block; width: 100%; height: 100%; }
+.ruin-atlas__tip {
+  position: absolute; left: 0; top: 0; margin: 0; padding: 6px 11px; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap;
+  font-family: var(--title); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--bone);
+  background: rgba(10, 7, 5, 0.92); border: 1px solid color-mix(in oklab, var(--gold) 60%, transparent); border-radius: 8px;
+  opacity: 0; transition: opacity 0.15s;
+}
+.ruin-atlas__tip.is-on { opacity: 1; }
+.ruin-atlas__side { overflow: auto; padding: 24px 22px 22px; border-left: 1px solid color-mix(in oklab, var(--bone) 12%, transparent); background: rgba(8, 6, 4, 0.5); }
+.ruin-atlas__eyebrow { margin: 0; font-family: var(--title); font-size: 11px; letter-spacing: 0.32em; text-transform: uppercase; color: var(--gold); }
+.ruin-atlas__title { margin: 6px 44px 14px 0; font-family: var(--title); font-weight: 700; font-size: 16px; line-height: 1.2; letter-spacing: 0.06em; text-transform: uppercase; }
+.ruin-atlas__rooms { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.ruin-atlas__rooms button {
+  display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 10px; width: 100%; padding: 4px 8px; cursor: pointer; text-align: left;
+  border: 1px solid transparent; border-radius: 10px; background: none; color: var(--bone-dim); opacity: 0.6; transition: background 0.25s, border-color 0.25s, opacity 0.25s;
+}
+.ruin-atlas__rooms button.is-seen { opacity: 1; }
+.ruin-atlas__rooms button:hover { background: rgba(210, 169, 92, 0.08); border-color: color-mix(in oklab, var(--gold) 35%, transparent); opacity: 1; }
+.ruin-atlas__rooms button[aria-current] { color: var(--bone); border-color: color-mix(in oklab, var(--gold) 60%, transparent); background: rgba(210, 169, 92, 0.12); opacity: 1; }
+.ruin-atlas__num { position: relative; isolation: isolate; display: grid; place-items: center; width: 28px; height: 28px; font-family: var(--title); font-size: 9px; color: var(--bone); }
+.ruin-atlas__num::before { content: ""; position: absolute; inset: 4px; z-index: -1; rotate: 45deg; border: 1px solid color-mix(in oklab, var(--bone) 35%, transparent); background: var(--soot); }
+.ruin-atlas__rooms button[aria-current] .ruin-atlas__num::before { border-color: var(--gold); background: color-mix(in oklab, var(--gold) 35%, var(--soot)); }
+.ruin-atlas__room { display: grid; }
+.ruin-atlas__name { font-family: var(--title); font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; }
+.ruin-atlas__holds { font-size: 15px; font-style: italic; color: var(--bone-dim); }
+.ruin-atlas__tally { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 0; }
+.ruin-atlas__tally div { padding: 10px 12px; border: 1px solid color-mix(in oklab, var(--bone) 14%, transparent); border-radius: 10px; }
+.ruin-atlas__tally dt { font-family: var(--title); font-size: 9.5px; letter-spacing: 0.14em; white-space: nowrap; text-transform: uppercase; color: var(--bone-dim); }
+.ruin-atlas__tally dd { margin: 2px 0 0; font-family: var(--title); font-weight: 700; font-size: 18px; color: var(--gold); }
+.ruin-atlas__legend { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; font-size: 14px; line-height: 1.2; color: var(--bone-dim); }
+.ruin-atlas__legend li { display: flex; align-items: center; gap: 8px; }
+.ruin-atlas__legend svg { flex: none; width: 16px; height: 16px; overflow: visible; }
+.ruin-atlas__keys { margin: 14px 0 0; font-size: 14px; font-style: italic; line-height: 1.4; color: var(--bone-dim); }
+.ruin-atlas__close {
+  position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; cursor: pointer; border-radius: 50%;
+  border: 1px solid color-mix(in oklab, var(--bone) 30%, transparent); background: rgba(10, 7, 5, 0.7); color: var(--bone); font-size: 24px; line-height: 1;
+}
+.ruin-atlas__close:hover { border-color: var(--gold); }
+@media (max-width: 860px) {
+  .ruin-atlas { width: calc(100vw - 16px); height: calc(100dvh - 16px); }
+  .ruin-atlas[open] { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 42%); }
+  .ruin-atlas__side { border-left: 0; border-top: 1px solid color-mix(in oklab, var(--bone) 12%, transparent); padding: 20px 18px; }
+}
 
 .ruin-rail { position: fixed; z-index: 3; right: clamp(12px, 2.4vw, 32px); top: 50%; translate: 0 -50%; transition: opacity 0.8s var(--ease); }
 .ruin-rail ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; position: relative; }
@@ -273,6 +410,11 @@ body[data-walk="free"] .ruin-canvas { cursor: grab; }
   .ruin-sound__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .ruin-sound { padding: 0 10px; }
   .ruin-hint { font-size: 10px; letter-spacing: 0.18em; bottom: max(34px, env(safe-area-inset-bottom)); max-width: 62vw; white-space: normal; }
+  /* a phone keeps only a small map, below the rail; a tap opens the full one */
+  .ruin-side { top: calc(max(18px, env(safe-area-inset-top)) + 100px); left: 12px; width: 118px; }
+  .ruin-map { border-radius: 12px; }
+  .ruin-map__head, .ruin-map__foot { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .ruin-map__canvas { height: 118px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

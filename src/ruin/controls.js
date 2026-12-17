@@ -8,19 +8,99 @@
 // and a tap reads what it lands on. The mouse turns the head a little
 // towards it.
 //
-// Roaming free, W A S D walk and sidestep, the arrow keys walk and turn,
-// Shift hurries, and a drag (mouse or finger) turns the head anywhere. The
-// HUD's step buttons walk while held, for touch. The wheel doesn't walk;
-// it says how to.
+// Roaming free, W A S D walk and sidestep, the arrow keys walk and turn, and
+// Shift hurries. With a mouse it is played like a game: the ruin takes the
+// pointer (pointer lock), the mouse turns the head, a crosshair marks the
+// middle of the view, and a click reads what is under it. Opening the
+// reading card or the map lets the pointer go, and closing them takes it
+// back; Esc lets it go at any time, and a click on the ruin takes it again.
+// On a touch screen (or in a browser that won't lock the pointer) a drag
+// turns the head instead, and the HUD's step buttons walk while held. The
+// wheel doesn't walk; it says how to.
 //
-// In both, the mouse lights up what is carved under it, a click or a tap
-// reads it, and over a hologram the wheel and a sideways drag leaf through
-// its screens instead.
-export function bindControls(world, hud, canvas) {
+// In both, M opens the map, what is carved lights up under the pointer, and
+// over a hologram the wheel and a sideways drag leaf through its screens.
+// The keys drawn down the left side light up while they are held.
+const SENS = 0.0022; // radians a pixel, with the pointer locked
+
+export function bindControls(world, hud, canvas, map) {
   const ndc = (x, y) => [(x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1];
-  const busy = () => hud.reading || !document.body.classList.contains("is-walking");
+  const walking = () => document.body.classList.contains("is-walking");
+  const busy = () => hud.reading || map.isOpen || !walking();
+  const aim = document.querySelector(".ruin-aim");
+  const note = document.querySelector("[data-keys-note]");
+  const caps = new Map([...document.querySelectorAll("[data-key]")].map((k) => [k.dataset.key, k]));
+  const capOf = (e) => caps.get(e.code?.startsWith("Shift") ? "Shift" : e.code) ?? caps.get(e.key);
   let mouse = [0, 0];
 
+  // --- the pointer, locked for free roam -----------------------------------
+  const canLock = "requestPointerLock" in Element.prototype && matchMedia("(pointer: fine)").matches;
+  let failures = 0; // a lock refused twice from a click: fall back to dragging
+  let resume = false;
+  let asked = false;
+  const locked = () => document.pointerLockElement === canvas;
+  const fps = () => world.mode === "free" && canLock && failures < 2;
+
+  function lock() {
+    if (!fps() || locked()) return;
+    try {
+      canvas.requestPointerLock()?.catch?.(() => {});
+    } catch {
+      // refused outright: the pointerlockerror below counts it
+    }
+  }
+  function unlock() {
+    if (locked()) document.exitPointerLock();
+  }
+  // something opens over the walk: let the pointer go, and take it back after
+  function pause() {
+    resume ||= locked();
+    world.release();
+    for (const k of caps.values()) k.classList.remove("is-down");
+    unlock();
+    sync();
+  }
+  function carryOn() {
+    if (resume && !busy()) lock();
+    resume = false;
+    sync();
+  }
+  function sync() {
+    const on = locked();
+    document.body.classList.toggle("is-locked", on);
+    document.body.classList.toggle("wants-lock", !on && fps() && walking() && !hud.reading && !map.isOpen);
+    if (!on) aim.classList.remove("is-on");
+    note.textContent = world.mode === "path" ? "Scroll to walk" : on ? "Mouse to look" : fps() ? "Click, then the mouse looks" : "Drag to look";
+  }
+  document.addEventListener("pointerlockchange", () => {
+    if (locked()) failures = 0;
+    else world.release();
+    asked = false;
+    sync();
+  });
+  document.addEventListener("pointerlockerror", () => {
+    if (asked && ++failures >= 2) hud.say("Drag to look");
+    asked = false;
+    sync();
+  });
+  addEventListener(
+    "mousemove",
+    (e) => {
+      if (!locked()) return;
+      const clamp = (d) => Math.max(-160, Math.min(160, d));
+      world.turn(clamp(e.movementX), clamp(e.movementY), SENS);
+    },
+    { passive: true },
+  );
+  // what is under the crosshair, a few times a second
+  setInterval(() => {
+    if (!locked() || busy()) return;
+    aim.classList.toggle("is-on", !!world.pointer(0, 0));
+  }, 100);
+  setInterval(sync, 400);
+  document.querySelector(".ruin-card").addEventListener("close", carryOn);
+
+  // --- the wheel -------------------------------------------------------------
   const STRIDE = 90; // pixels of scrolling per step
   let acc = 0;
   let last = 0;
@@ -32,7 +112,7 @@ export function bindControls(world, hud, canvas) {
       const now = performance.now();
       const dy = e.deltaY * (e.deltaMode === 1 ? 30 : e.deltaMode === 2 ? innerHeight : 1);
       const dx = e.deltaX * (e.deltaMode === 1 ? 30 : 1);
-      const holo = e.pointerType !== "touch" ? world.holoAt(...mouse) : null;
+      const holo = world.holoAt(...(locked() ? [0, 0] : mouse));
       if (holo) {
         holo.scrollBy((Math.abs(dx) > Math.abs(dy) ? dx : dy) / 260);
         return;
@@ -53,6 +133,7 @@ export function bindControls(world, hud, canvas) {
     { passive: false },
   );
 
+  // --- keys ------------------------------------------------------------------
   // free roam: the keys that are held, by what they do. WASD go by where the
   // key sits (so they work on any layout), the arrows by name.
   const ROAM_KEYS = {
@@ -72,7 +153,15 @@ export function bindControls(world, hud, canvas) {
   const roamKey = (e) => ROAM_KEYS[e.code] ?? ROAM_KEYS[e.key];
 
   addEventListener("keydown", (e) => {
-    if (busy() || e.altKey || e.metaKey || e.ctrlKey) return;
+    if (e.altKey || e.metaKey || e.ctrlKey) return;
+    if (walking() && !busy()) capOf(e)?.classList.add("is-down");
+    // M opens and closes the map, whichever way the visitor walks
+    if (e.code === "KeyM" && walking() && !hud.reading) {
+      if (!e.repeat) map.toggle();
+      e.preventDefault();
+      return;
+    }
+    if (busy()) return;
     if (e.target.closest?.("a, input, textarea") && e.key === " ") return;
     const k = e.key;
     if (world.mode === "free") {
@@ -92,17 +181,22 @@ export function bindControls(world, hud, canvas) {
     e.preventDefault();
   });
   addEventListener("keyup", (e) => {
+    capOf(e)?.classList.remove("is-down");
     const name = roamKey(e);
     if (name) world.press(name, false);
     if (["ArrowLeft", "ArrowRight", "a", "A", "d", "D"].includes(e.key)) world.recentre();
   });
   // a key let go while the window was elsewhere never says so
-  addEventListener("blur", () => world.release());
+  addEventListener("blur", () => {
+    world.release();
+    for (const k of caps.values()) k.classList.remove("is-down");
+  });
 
-  // mouse: look and hover, at most once a frame
+  // --- the mouse, unlocked ------------------------------------------------------
+  // look and hover, at most once a frame
   let pending = null;
   addEventListener("pointermove", (e) => {
-    if (e.pointerType !== "mouse") return;
+    if (e.pointerType !== "mouse" || locked()) return;
     if (!pending) {
       requestAnimationFrame(() => {
         const [x, y] = pending;
@@ -116,12 +210,13 @@ export function bindControls(world, hud, canvas) {
     mouse = pending;
   });
 
-  // mouse: drag a hologram sideways to leaf through its screens, or
-  // (roaming free) drag anywhere else to turn the head
+  // drag a hologram sideways to leaf through its screens, or (roaming free
+  // without the pointer locked) drag anywhere else to turn the head
   let drag = null;
   let dragged = false;
   canvas.addEventListener("pointerdown", (e) => {
-    if (e.pointerType !== "mouse" || e.button !== 0 || busy()) return;
+    if (e.pointerType !== "mouse" || e.button !== 0 || busy() || locked()) return;
+    if (fps()) return; // the click that follows takes the pointer
     const holo = world.holoAt(...ndc(e.clientX, e.clientY));
     if (!holo && world.mode !== "free") return;
     drag = { holo, x: e.clientX, y: e.clientY, last: e.clientX, lastY: e.clientY, time: performance.now(), v: 0 };
@@ -158,13 +253,20 @@ export function bindControls(world, hud, canvas) {
       dragged = false;
       return;
     }
-    const hit = world.click(...ndc(e.clientX, e.clientY));
+    // roaming free, the first click takes the pointer rather than reading
+    if (fps() && !locked()) {
+      asked = true;
+      lock();
+      return;
+    }
+    const hit = world.click(...(locked() ? [0, 0] : ndc(e.clientX, e.clientY)));
     if (hit) world.release();
     hud.read(hit);
+    if (hud.reading) pause();
   });
 
-  // touch: swipe to step, drag sideways to look, tap to read (roaming free,
-  // a drag in any direction looks)
+  // --- touch: swipe to step, drag sideways to look, tap to read (roaming free,
+  // a drag in any direction looks) ----------------------------------------------
   let t0 = null;
   canvas.addEventListener(
     "touchstart",
@@ -206,4 +308,6 @@ export function bindControls(world, hud, canvas) {
     }
     t0 = null;
   });
+
+  return { lock, unlock, pause, carryOn, sync };
 }

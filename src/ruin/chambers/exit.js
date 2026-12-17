@@ -46,19 +46,21 @@ export async function build(ctx, z0) {
       { x: 0, z: z1 - 1.5, y: top + EYE, pitch: 8, sky: 1 },
       { x: 0, z: z1 - 4, y: top + EYE, pitch: 24, sky: 1, stars: true, reach: 3, hint: "Look up" },
     ],
-    triggers: [{ at: 4, fire: (instant) => ctx.stars(instant) }],
+    triggers: [{ at: 4, fire: (instant) => ctx.stars(instant), kind: "stars" }],
     walk: {
       areas: [
         // the stair, as a slope that meets each tread at its middle
-        { x0: -1.6, x1: 1.6, z0: z0 + 1, z1: z1 - 2, y: (x, z) => Math.max(0, Math.min(top, RISE * ((z0 - z) / RUN + 0.5))) },
-        { x0: -18, x1: 18, z0: z1 - 1, z1: z1 - 32, y: top },
+        { x0: -1.6, x1: 1.6, z0: z0 + 1, z1: z1 - 2, y: (x, z) => Math.max(0, Math.min(top, RISE * ((z0 - z) / RUN + 0.5))), floor: "stair" },
+        { x0: -18, x1: 18, z0: z1 - 1, z1: z1 - 32, y: top, floor: "roof" },
       ],
       solids: [
-        ...ruins.map(([x, z]) => ({ x, z: z1 + z, r: 0.6 })),
-        { x: -4, z: z1 - 3, r: 1.0 },
-        { x: 5, z: z1 - 4.5, r: 0.9 },
-        { x: -2, z: z1 - 12, r: 0.9 },
+        ...ruins.map(([x, z]) => ({ x, z: z1 + z, r: 0.6, kind: "pillar" })),
+        { x: -4, z: z1 - 3, r: 1.0, kind: "rubble" },
+        { x: 5, z: z1 - 4.5, r: 0.9, kind: "rubble" },
+        { x: -2, z: z1 - 12, r: 0.9, kind: "rubble" },
       ],
+      // the treads, for the map
+      lines: Array.from({ length: FLIGHT + 1 }, (_, i) => ({ x0: -1.6, z0: z0 - RUN * i, x1: 1.6, z1: z0 - RUN * i, kind: "tread" })),
     },
   };
 }

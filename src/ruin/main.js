@@ -4,7 +4,9 @@
 // stones are carved. The intro asks how the visitor would like to walk (the
 // path, or free roam) and remembers the answer for next time. "Light the
 // torch" lifts the intro, sets that way of walking, lights the torch and
-// hands the visitor the controls.
+// hands the visitor the controls (roaming free with a mouse, the click
+// that lights the torch also takes the pointer). The map goes in alongside
+// the HUD, and frees the pointer while it is open.
 import "./ruin.css";
 import { makeSound } from "./audio.js";
 
@@ -62,6 +64,7 @@ async function boot() {
     const { createWorld } = await import("./world.js");
     const { makeHud } = await import("./hud.js");
     const { bindControls } = await import("./controls.js");
+    const { makeMap } = await import("./map.js");
     world = await createWorld({
       canvas,
       sound,
@@ -71,7 +74,10 @@ async function boot() {
       onStars: () => hud?.stars(),
     });
     hud = makeHud(world);
-    bindControls(world, hud, canvas);
+    let aim = null;
+    const map = makeMap(world, hud, { opened: () => aim?.pause(), closed: () => aim?.carryOn() });
+    aim = bindControls(world, hud, canvas, map);
+    hud.onMode = (m) => (m === "free" ? aim.lock() : aim.unlock());
     hud.step(0, world.steps[0]);
   } catch (err) {
     console.error(err);

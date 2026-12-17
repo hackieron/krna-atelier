@@ -7,13 +7,17 @@
 // Roaming free, the visitor wanders back and forth past the same places, so
 // each place's hint is said only the first time, and the step buttons walk
 // for as long as they are held rather than a step at a time.
+//
+// It remembers what has been read (the map fills in those diamonds), and
+// `onMode` hears of a change of mode, so the controls can take or free the
+// mouse.
 const $ = (s) => document.querySelector(s);
 const coarse = matchMedia("(pointer: coarse)").matches;
 
 // how to move, for the hint line
 const HOW = {
   path: coarse ? "Swipe up or press the arrow to walk" : "Scroll, swipe or press ↑ to walk",
-  free: coarse ? "Hold the arrow to walk. Drag to look" : "W A S D or the arrow keys to walk. Drag to look",
+  free: coarse ? "Hold the arrow to walk. Drag to look" : "W A S D to walk, the mouse to look. M for the map",
 };
 export const MODES = ["path", "free"];
 
@@ -30,6 +34,7 @@ export function makeHud(world) {
   let hintTimer = 0;
   let starsSeen = false;
   const said = new Set();
+  const readIds = new Set();
   const how = () => HOW[world.mode];
 
   function say(text) {
@@ -95,6 +100,7 @@ export function makeHud(world) {
   function setMode(m) {
     if (!MODES.includes(m)) return;
     world.setMode(m);
+    api.onMode(m);
     try {
       localStorage.setItem("ruin-mode", m);
     } catch {
@@ -188,6 +194,7 @@ export function makeHud(world) {
       if (h) h.id = "ruin-card-title";
       cardBody.append(copy);
     }
+    readIds.add(hit.id);
     card.showModal();
   }
 
@@ -230,7 +237,7 @@ export function makeHud(world) {
     if (e.target === card) card.close();
   });
 
-  return {
+  const api = {
     step,
     stars,
     read,
@@ -238,8 +245,13 @@ export function makeHud(world) {
     how,
     nudge,
     setMode,
+    readIds,
+    onMode: () => {},
+    // go to a chamber, from the rail or the map
+    travel: (k) => jump(world.chambers[k].first),
     get reading() {
       return card.open;
     },
   };
+  return api;
 }
