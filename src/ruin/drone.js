@@ -7,8 +7,7 @@
 // thing (`focus()`) and the drone goes to work: it flies up beside the text,
 // turns to it, and sweeps a narrow beam down and across it, line by line.
 // The beam is a real spotlight, so the carving catches it; a faint cone of
-// light shows its path through the dusty air, and a bright scan line runs
-// over the surface where it lands. Its ring, eye and beam take the colour of
+// light shows its path through the dusty air. Its ring, eye and beam take the colour of
 // the chamber's technology. At the very end it flies off to the projector on
 // the ruin's top (`land()`).
 import * as THREE from "three";
@@ -56,24 +55,7 @@ export function makeDrone(model) {
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 1, 1, 28, 1, true).translate(0, -0.5, 0), beamMat);
   beam.frustumCulled = false;
   beam.renderOrder = 11;
-  const lineMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false });
-  const line = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), lineMat);
-  line.renderOrder = 12;
-  // a soft band of light around the scan line, fading above and below it
-  const g = document.createElement("canvas");
-  g.width = 4;
-  g.height = 64;
-  const gc = g.getContext("2d");
-  const grad = gc.createLinearGradient(0, 0, 0, 64);
-  grad.addColorStop(0, "rgba(255,255,255,0)");
-  grad.addColorStop(0.5, "rgba(255,255,255,1)");
-  grad.addColorStop(1, "rgba(255,255,255,0)");
-  gc.fillStyle = grad;
-  gc.fillRect(0, 0, 4, 64);
-  const bandMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(g), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false });
-  const band = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), bandMat);
-  band.renderOrder = 12;
-  const extras = [spot, aim, beam, line, band];
+  const extras = [spot, aim, beam];
 
   const state = { awake: 0, land: 0, scan: 0 };
   const pos = new THREE.Vector3();
@@ -189,23 +171,6 @@ export function makeDrone(model) {
       beamMat.uniforms.uPower.value = s * a;
       beamMat.uniforms.uTime.value = t;
       beam.visible = s > 0.02;
-
-      // and the scan line across the surface where it lands
-      // and the scan line across the surface, at the height the beam has reached
-      if (target) {
-        line.position.copy(target.centre).addScaledVector(target.normal, target.depth + 0.04);
-        line.position.y = lookAt.y;
-        line.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), target.normal);
-        line.scale.set(target.w * 0.94, 0.03, 1);
-        band.position.copy(line.position).addScaledVector(target.normal, -0.01);
-        band.quaternion.copy(line.quaternion);
-        band.scale.set(target.w * 0.94, 0.32, 1);
-      }
-      lineMat.color.copy(colour).lerp(new THREE.Color(0xffffff), 0.35).multiplyScalar(2.4);
-      lineMat.opacity = s * 0.9;
-      bandMat.color.copy(colour).multiplyScalar(0.9);
-      bandMat.opacity = s * 0.55;
-      line.visible = band.visible = s > 0.02;
     },
   };
 }
