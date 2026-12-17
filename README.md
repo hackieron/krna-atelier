@@ -1,10 +1,12 @@
 # krna-atelier
 
-The atelier edition of Kier Russel Albania's portfolio: a full stack developer in the Philippines, set like a luxury house's site. It uses ivory, espresso and bronze, Instrument Serif over Instrument Sans, hairlines instead of boxes, and one section to a screen. Bronze-banded 3D phones show the real apps.
+Kier Russel Albania's portfolio: a full stack developer in the Philippines, set in a torch-lit ruin full of lost technology. (The repository keeps its first name, from when it was the "atelier" edition.)
 
 Live site: https://hackieron.github.io/krna-atelier/
 
-The home page is **the ruin**: a first-person walk through a torch-lit ruin full of lost technology. The visitor chooses how to walk: follow the path, where every scroll is a step, or roam free like a game, with W A S D or the arrow keys and the mouse to look, and go wherever they like. Down the left side the keys light up as they are pressed, over a minimap of the ruin; M opens the full map. Harmless traps (with laser-grid scans) open the portfolio carved in stone. Tesseract projectors throw the app screens up as holograms, and paladin-mech knights guard the Shrine. At the way out, the contact is written in the stars, then snapped into a hologram sign. The atelier page is kept as the classic page at [/classic/](https://hackieron.github.io/krna-atelier/classic/), which is also where a browser without WebGL 2 is sent.
+The home page is **the ruin**: a first-person walk through a torch-lit ruin full of lost technology. The visitor chooses how to walk: follow the path, where every scroll is a step, or roam free like a game, with W A S D or the arrow keys and the mouse to look, and go wherever they like. Down the left side the keys light up as they are pressed, over a minimap of the ruin; M opens the full map. Harmless traps (with laser-grid scans) open the portfolio carved in stone. Tesseract projectors throw the app screens up as holograms, and paladin-mech knights guard the Shrine. At the way out, the contact is written in the stars, then snapped into a hologram sign.
+
+The classic page, at [/classic/](https://hackieron.github.io/krna-atelier/classic/), is **the same ruin in 2D**: a 16-bit pixel-art dungeon you read like a page. Its seven chambers are the ruin's, in the same order and colours, and down the side a pixel hero walks a cross-section of the dungeon as you scroll, or as you play it with the keys. It needs no WebGL, so it is also where a browser without WebGL 2 is sent.
 
 It has the same content as the original portfolio, [hackieron/krna-portfolio](https://github.com/hackieron/krna-portfolio), which stays as it was. The footer links back to it.
 
@@ -22,27 +24,32 @@ npm run preview
 
 ## How it's put together
 
-- **Content** lives in `src/data.js`, carried over unchanged from the original portfolio. `src/copy.js` reads it and only adds what this layout needs: the longer section headings, the DateMate chapters and the picture descriptions. A fact that changes belongs in both repositories.
-- **The page** is `src/Atelier.jsx`, written in React but shipped as plain HTML. `scripts/vite-atelier.js` renders it into `index.html`'s `<!--atelier:body-->` marker, through the dev server while you work and once more in a build, so the page needs no React in the browser and reads complete with scripts off. Its own CSS is `src/atelier.css`.
-- **The page's script**, `src/main.js`, is small:
-  - It keeps the footer clock on Manila time.
-  - It marks the nav link of the section you're in.
-  - It gives a section that ends between one and a half and two screens the whole two on phones and tablets, so the next one never peeks in at its foot.
-  - It loads the live hero.
-  - It loads `src/fx.js`, the page's GSAP layer, only when motion is allowed. That layer adds:
-    - a trailing cursor that stretches as it moves and opens into a lens over pictures;
-    - magnetic buttons and nav words;
-    - a liquid fill and a press ripple on the primary button;
-    - a water ripple on the photographs, from an SVG displacement filter;
-    - SplitText line reveals on the headings, with staggered rows under them;
-    - photographs that open out of a frame and move slower than the page as you scroll;
-    - a letterbox that parts on load, a scroll hairline, a hero that drifts as you scroll away, and the dark Experience band opening out of a framed card.
+- **Content** lives in `src/data.js`, carried over unchanged from the original portfolio. A fact that changes belongs in both repositories.
+- **The pages** are written in React but shipped as plain HTML. `scripts/vite-atelier.js` renders `src/ruin/render.jsx` into `index.html`'s `<!--ruin:body-->` marker and `src/classic/render.jsx` into `classic/index.html`'s `<!--classic:body-->`, through the dev server while you work and once more in a build. So no React reaches the browser, and both pages read complete with scripts off.
+- **The chambers' colours** (`src/ruin/colours.js`) are shared by both pages: none at the door, gold, red, cyan, green, the assistants' colours, starlight.
 
-    - 3D tilt towards the pointer on the photographs (with a glare), the jobs, the assistants, the figures and the hero's words, and buttons that press like keys.
+## The 2D ruin (the classic page)
 
-    On top of the kit's transforms it moves things only through the `translate` and `scale` properties.
-  - It loads `src/scene.js`: small bronze, champagne, espresso and pearl objects behind the page (one of them a drop of liquid metal). Each is pinned to a quiet spot in its section, scrolls at its own depth, and is pushed aside by the pointer. Its `PLAN` sets where each one sits.
-- **The design system** is the tasteskill kit in `public/kit/`: grid, type scale, nav, footer, buttons, the hover layer, the hero's entrance and two scroll moments (DateMate's photo chapters and the Inventory picture that develops in). The real tool icons are in `public/icons/`.
+`classic/index.html` with `src/Classic.jsx` (the markup) and `src/classic/`:
+
+- `Classic.jsx` sets out the seven chambers as sections:
+  - **I Threshold**: the name on a temple's lintel at dusk, with the intro in a game's dialogue box.
+  - **II Tablets**: who I am, and the figures as experience bars.
+  - **III Service**: the jobs, each under a pressure plate. When the plate goes down, the stones over the job drop away.
+  - **IV Works**: each project as a parchment scroll beside a projector. The projector throws every app screen, whole and uncropped, on a carousel with chapter tabs. "Open the gallery" shows all of them large, in a `<dialog>`.
+  - **V Tools**: the three layers as pillars that rise out of the floor, and the tools as an inventory.
+  - **VI Shrine**: the assistants as five knights and a drone, each lit by a brazier. They wake as you reach them and salute when you look at them.
+  - **VII Sky**: the stars gather into WRITE TO ME, and the drone projects the contact.
+- `dungeon.js` is the dungeon down the side, a band along the bottom on phones and tablets. It is a cross-section of the same seven storeys, joined by ladders in a zig-zag, each lit in its chamber's colour, with circuit veins, wall torches and 2D lighting. It works two ways:
+  - **Scrolling**: the page's position is the hero's. The hero walks across each storey, climbs down to the next, and idles when the page stops.
+  - **Play** (the Play button or P, Esc to stop): the arrow keys or W A S D walk and climb, Space jumps, and E uses what is near. On touch screens a pad does the same. The page follows the hero from chamber to chamber.
+  Passing a plate, a pillar, a knight or the stars sets it off in the page too. The two are paired by `data-trigger`, and scrolling to the thing sets it off just the same.
+- `sprites.js` holds all the pixel art as character grids: the hero, the knights, the drone, the projector, fire, the tablets, the pillars and the temple. It bakes them into small canvases. `scenes.js` draws the page's own pictures: the temple at dusk, the night sky and the sprites set into the page.
+- `gallery.js` runs the carousels (a CSS scroll-snap strip, so it scrolls without scripts) and the gallery.
+- `main.js` wires it together: the triggers, the HUD's chamber rail, Play, and the clock. `fx.js` loads only when motion is allowed. It animates the pictures, pops up achievements ("Chamber discovered", "Trap sprung") and sweeps a scan line over text.
+- `classic.css` is the whole look: Press Start 2P over Pixelify Sans, stone frames, parchment and dialogue boxes drawn with `border-image`, and pixel buttons. It has no kit. What the walk reveals is covered only when scripts run (`html.js`). With reduced motion (`html.still`), everything is shown at once and nothing moves.
+
+The tiles (wall, brick, floor, parchment, circuit veins, the frames and the cursor) are drawn pixel by pixel by `scripts/make-classic-tiles.py` (Pillow) into `src/assets/classic/`. Nothing is downloaded.
 
 ## The ruin (the home page)
 
@@ -70,35 +77,14 @@ Everything carved is also in the page as plain text, clipped out of sight but ne
 
 The stone, brick, floor, parchment and circuit textures are drawn from noise by `scripts/make-ruin-textures.py` (numpy and Pillow) into `src/assets/ruin/`. The knight, the drone and the projector base are modelled in Blender by `scripts/make-ruin-models.py`, which runs Blender headless as a Python module (`pip install bpy`; the script's docstring has the steps) and exports `knight.glb`, `drone.glb` and `tesseract-base.glb`. Nothing is downloaded. The screenshots the holograms show are the original portfolio's (hackieron/krna-portfolio), copied into `src/assets/shots/`.
 
-## The 3D phone
+## The 3D phone (kept, not shown)
 
-The phone is a procedural Three.js model rebuilt from `art/devices.webp` with the img2threejs skill. No 3D files were downloaded and no mesh services were used. `art/3d/phone/` holds the whole run, and its README tells that story.
+The pages no longer show it, but the procedural Three.js phone from the atelier edition is kept, with the tools that made its stills. It was rebuilt from `art/devices.webp` with the img2threejs skill, and `art/3d/phone/` holds the whole run; its README tells that story. `src/phone/dress.js` dresses the generated factory (glass, a bronze band, a lit app screenshot) and `src/phone/scenes.js` sets out its arrangements. The stills were rendered with `node scripts/render-atelier.cjs` and graded with `python3 scripts/make-atelier-art.py`, which writes them into `src/assets/atelier/`.
 
-- `src/phone/dress.js` wraps the generated factory without editing it. It adds glass, a bronze or champagne band, a bevelled edge and a real app screenshot shown as a lit display.
-- `src/phone/scenes.js` sets out every arrangement: the hero's lineup, the DateMate flat-lays, the Inventory column, the exploded Stack view, the menu card, the icon tiles and the Workflow staircase.
-- `src/hero.js` runs the hero's five phones live in WebGL 2. Three.js only loads when motion is allowed. The first frame has to draw before the canvas replaces the still render, the scene sleeps when it's off screen, and a button pauses it.
-
-## Pictures
-
-Every picture on the page is a still of those scenes, or one of the original portfolio's illustrations graded in a bronze duotone. To change them:
-
-```bash
-npm run dev                                   # the plates are served by the dev server
-node scripts/render-atelier.cjs [plate ...]   # art/3d/phone/plates -> art/renders/*.png (2x, ignored by git)
-python3 scripts/make-atelier-art.py           # -> src/assets/atelier/*.webp, each with a 720px phone copy
-```
-
-`scripts/upscale-art.py` made the 2x illustrations (`art/devices@2x.webp`, `art/devices-wide@2x.webp`); its docstring covers the model and the CPU-only PyTorch setup.
 
 ## Checks
 
-The checks below are for the classic page (`classic/index.html`); the ruin is one canvas and doesn't use the kit. The classic page was built with the tasteskill skill (`.claude/skills/design-taste-frontend`). It is declared `site-kind` software (`page-type` service), because its 3D layer is the kind of effect the skill keeps for software pages. `.taste-skill/waivers.json` lists the five findings judged false, each with its reason:
-
-- three are Three.js's own shader code, which the checker reads as GLSL names;
-- one is the phone number, which is the owner's own;
-- one keeps the two scroll moments (DateMate's photo chapters and the Inventory picture), which were dealt when the page was a service page.
-
-The 3D background loads only from 768px wide.
+`npm run lint` and `npm run build`. Neither page uses the tasteskill kit any more, so its gate no longer applies; check a visual change in a real browser instead (`npm run preview`, then Playwright's Chromium, with `--use-angle=swiftshader` for the ruin's WebGL 2).
 
 ## Deploy
 
