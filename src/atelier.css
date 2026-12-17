@@ -101,3 +101,84 @@
 /* On a phone the h2 bottoms out at 30px, so the h3 steps down to 22px to keep
    the levels a clear step apart. */
 @media (max-width: 639px) { :root { --t-h3: 22px; } }
+
+/* ---------------------------------------------------------------- the GSAP layer (fx.js)
+   fx.js adds html.fx-on once it runs. Everything it moves on an element the
+   kit also moves goes through the individual `translate` and `scale`
+   properties, fed by custom properties, so it composes with the kit's own
+   transforms instead of replacing them. */
+
+/* magnetic controls lean by translate; the kit's step and press stay transforms */
+.fx-magnet { translate: var(--fx-mx, 0px) var(--fx-my, 0px); }
+
+/* the hero's two planes drift at their own pace while it scrolls away */
+.fx-on .hero__head, .fx-on .hero__stage { translate: 0 var(--fx-hy, 0px); }
+
+/* photographs sit a little large in their frames so they can move slower than the page */
+.fx-on :is(.atelier-photo, .close__media) > img { translate: 0 var(--fx-py, 0%); scale: var(--fx-ps, 1.1); }
+.fx-on :is(.atelier-photo, .close__media) > img.is-liquid { filter: url(#fx-liquid); }
+.fx-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* SplitText's line masks keep the descenders of the display face */
+.fx-line { padding-bottom: 0.08em; margin-bottom: -0.08em; }
+
+/* the liquid fill: a blob behind the label, above the button's own colour */
+.btn.fx-liquid { isolation: isolate; overflow: hidden; }
+.fx-fill { position: absolute; z-index: -1; border-radius: 50%; scale: 0; pointer-events: none; background: var(--accent); }
+.ground-inverse .fx-fill { background: var(--ink); }
+.fx-ripple {
+  position: absolute; z-index: -1; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%;
+  pointer-events: none; background: color-mix(in oklab, var(--action-ink) 70%, transparent);
+}
+
+/* the cursor: a dot that keeps up and a ring that trails it like oil. The
+   ring swells over controls and opens into a lens over pictures, which
+   deepens the picture under it a touch and rims it in ivory. */
+.fx-cursor { position: fixed; inset: 0; z-index: 1000; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
+html.fx-cursor-on .fx-cursor { opacity: 1; }
+.fx-cursor.is-away { opacity: 0; }
+.fx-cursor__dot, .fx-cursor__ring { position: absolute; left: 0; top: 0; border-radius: 50%; will-change: transform; }
+.fx-cursor__dot { width: 6px; height: 6px; background: var(--accent); }
+.fx-cursor__ring {
+  width: 34px; height: 34px; border: 1px solid color-mix(in oklab, var(--accent) 70%, transparent);
+  transition: background-color 0.3s, border-color 0.3s;
+}
+.fx-cursor[data-state="press"] .fx-cursor__ring { background: color-mix(in oklab, var(--accent) 16%, transparent); border-color: transparent; }
+.fx-cursor[data-state="look"] .fx-cursor__ring {
+  border-color: color-mix(in oklab, #f3eee5 85%, transparent);
+  backdrop-filter: contrast(1.12) saturate(1.35) brightness(1.04);
+  box-shadow: 0 10px 30px -12px rgb(30 26 22 / 0.45);
+}
+.fx-cursor[data-state="look"] .fx-cursor__dot { opacity: 0; }
+
+/* liquid light on the dark grounds, under their words */
+#experience, footer.closing { position: relative; }
+.fx-glow {
+  position: absolute; left: 0; top: 0; z-index: 0; width: 560px; height: 560px; margin: -280px 0 0 -280px;
+  border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--accent) 22%, transparent), transparent);
+}
+#experience > .wrap, footer.closing > .wrap { position: relative; z-index: 1; }
+
+/* the letterbox that parts on load, and the hairline that measures the scroll */
+.fx-letterbox { position: fixed; inset: 0; z-index: 1001; pointer-events: none; }
+.fx-letterbox > span { position: absolute; left: 0; right: 0; height: 12vh; background: var(--p-ink); }
+.fx-letterbox > span:first-child { top: 0; }
+.fx-letterbox > span:last-child { bottom: 0; }
+.fx-progress {
+  position: fixed; left: 0; right: 0; top: 0; z-index: 999; height: 2px; pointer-events: none;
+  background: var(--accent); transform: scaleX(0); transform-origin: 0 50%;
+}
+
+/* small answers to the pointer, by translate, rotate and scale only */
+@media (hover: hover) and (pointer: fine) {
+  .atelier-points > li::before { transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+  .atelier-points > li:hover::before { width: 22px; }
+  .atelier-step-num { transition: translate 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .atelier-steps > li:hover .atelier-step-num { translate: 4px 0; }
+  .atelier-tools > * { transition: rotate 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), scale 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .atelier-tools > *:hover { rotate: -6deg; scale: 1.12; }
+  .footer__col a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+  .footer__col a:hover { background-size: 100% 1px; }
+  html.fx-cursor-on, html.fx-cursor-on * { cursor: none !important; }
+}
