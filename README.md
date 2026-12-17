@@ -36,7 +36,10 @@ npm run preview
     - photographs that open out of a frame and move slower than the page as you scroll;
     - a letterbox that parts on load, a scroll hairline, a hero that drifts as you scroll away, and the dark Experience band opening out of a framed card.
 
+    - 3D tilt towards the pointer on the photographs (with a glare), the jobs, the assistants, the figures and the hero's words, and buttons that press like keys.
+
     On top of the kit's transforms it moves things only through the `translate` and `scale` properties.
+  - It loads `src/scene.js`: small bronze, champagne, espresso and pearl objects behind the page (one of them a drop of liquid metal). Each is pinned to a quiet spot in its section, scrolls at its own depth, and is pushed aside by the pointer. Its `PLAN` sets where each one sits.
 - **The design system** is the tasteskill kit in `public/kit/`: grid, type scale, nav, footer, buttons, the hover layer, the hero's entrance and two scroll moments (DateMate's photo chapters and the Inventory picture that develops in). The real tool icons are in `public/icons/`.
 
 ## The 3D phone

@@ -12,6 +12,10 @@
 //   a ripple across it;
 // - liquid pictures: a photograph ripples like water under the pointer, through
 //   one shared SVG displacement filter;
+// - depth: the photographs, the jobs, the assistants, the figures and the
+//   hero's words tilt towards the pointer in 3D, a photograph with a glare
+//   that follows the light and its picture sliding the other way inside the
+//   frame, like a window;
 // - reveals: every h2 rises out of its line masks, the words and rows under it
 //   follow, and the photographs open from a narrow frame as they arrive;
 // - the cinematic layer: letterbox bars that part on load, a hairline that
@@ -43,6 +47,7 @@ export function mount() {
     liquidButtons();
     liquidPictures();
     glows();
+    tilts();
   }
   letterbox();
   progress();
@@ -229,6 +234,51 @@ function liquidPictures() {
   }
 }
 
+/* ---------------------------------------------------------------- depth */
+// Each element turns on two custom properties (atelier.css builds the
+// transform from them); a photograph also moves its glare and slides its
+// picture against the tilt.
+function tilts() {
+  const groups = [
+    [".atelier-photo, .close__media", 7, true],
+    [".atelier-job, .atelier-steps > li, .stats > div, .atelier-group", 5, false],
+    [".hero__head", 3, false],
+  ];
+  for (const [sel, max, window] of groups) {
+    for (const el of document.querySelectorAll(sel)) {
+      if (!outsideMoments(el)) continue;
+      el.classList.add("fx-tilt");
+      let glare = null;
+      if (window) {
+        glare = document.createElement("span");
+        glare.className = "fx-glare";
+        glare.setAttribute("aria-hidden", "true");
+        el.append(glare);
+      }
+      const p = { rx: 0, ry: 0, gx: 50, gy: 50, on: 0 };
+      const write = () => {
+        el.style.setProperty("--fx-rx", `${p.rx}deg`);
+        el.style.setProperty("--fx-ry", `${p.ry}deg`);
+        el.style.setProperty("--fx-tx", `${-p.ry * 2.4}px`);
+        el.style.setProperty("--fx-ty", `${p.rx * 2.4}px`);
+        if (glare) {
+          glare.style.setProperty("--gx", `${p.gx}%`);
+          glare.style.setProperty("--gy", `${p.gy}%`);
+          glare.style.opacity = p.on;
+        }
+      };
+      const go = (to, d = 0.6, ease = "power3.out") => gsap.to(p, { ...to, duration: d, ease, overwrite: true, onUpdate: write });
+      el.addEventListener("pointermove", (e) => {
+        const r = el.getBoundingClientRect();
+        const u = (e.clientX - r.left) / r.width;
+        const v = (e.clientY - r.top) / r.height;
+        go({ ry: (u - 0.5) * 2 * max, rx: -(v - 0.5) * 2 * max, gx: u * 100, gy: v * 100, on: 1 });
+      });
+      el.addEventListener("pointerleave", () => go({ rx: 0, ry: 0, on: 0 }, 1.1, "elastic.out(1, 0.5)"));
+    }
+  }
+}
+
 /* ---------------------------------------------------------------- liquid light */
 // On the two dark grounds a soft champagne pool of light follows the pointer
 // at a lazy pace, under the words.
@@ -285,8 +335,8 @@ function reveals() {
       autoSplit: true,
       onSplit: (self) =>
         gsap.from(self.lines, {
-          yPercent: 115, rotate: 3, transformOrigin: "0% 100%",
-          duration: 1.15, stagger: 0.09, ease: "expo.out",
+          yPercent: 100, rotationX: -80, transformPerspective: 900, transformOrigin: "50% 100% -40px",
+          duration: 1.3, stagger: 0.1, ease: "expo.out",
           scrollTrigger: { trigger: h, start: "top 88%", once: true },
         }),
     });
@@ -297,11 +347,13 @@ function reveals() {
   const follow = [...document.querySelectorAll(
     "main > section:not(.hero) :is(.t-lead, .t-eyebrow, .section-head p, .stack-4 > p, .rows > li, .atelier-steps > li, .atelier-points > li, .atelier-tools-list > li, .atelier-group, .atelier-job > p), footer .t-lead, .footer__col, .footer__legal",
   )].filter(outsideMoments);
-  gsap.set(follow, { opacity: 0, y: 26 });
+  // They rise by the translate property, so a row can still tilt by transform.
+  for (const el of follow) el.classList.add("fx-rise");
+  gsap.set(follow, { opacity: 0, "--fx-up": "26px" });
   ScrollTrigger.batch(follow, {
     start: "top 92%",
     once: true,
-    onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 0.9, stagger: 0.07, ease: "power3.out", overwrite: true }),
+    onEnter: (batch) => gsap.to(batch, { opacity: 1, "--fx-up": "0px", duration: 0.9, stagger: 0.07, ease: "power3.out", overwrite: true }),
   });
 
   // The photographs open from a narrow frame while the picture inside
