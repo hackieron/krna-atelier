@@ -6,6 +6,13 @@
 // `sky` (how much of the open sky lights it, 0 underground), an optional
 // `hint` for the HUD, and the chamber it belongs to. A chamber can hang a
 // trigger on one of its steps: the trap that goes off when you arrive there.
+// Roaming free, it goes off when you come within `reach` of the step (a
+// metre and a fifth unless the step says otherwise) or walk on past it.
+//
+// Each chamber also hands back its ground for free roam (`walk`: the floor's
+// areas and the solids on it; roam.js reads them), and each tunnel adds a
+// strip of floor that runs a metre into the rooms either end, through their
+// doorways.
 import { workflow } from "@/data.js";
 import { EYE } from "./corridor.js";
 import * as threshold from "./chambers/threshold.js";
@@ -30,6 +37,8 @@ export async function buildPath(ctx, onProgress = () => {}) {
   const steps = [];
   const chambers = [];
   const triggers = new Map();
+  const areas = [];
+  const solids = [];
   let z = 0;
   for (const [i, mod] of ORDER.entries()) {
     const tunnel = TUNNELS[i];
@@ -44,6 +53,7 @@ export async function buildPath(ctx, onProgress = () => {}) {
     } else ctx.kit.mats = { ...ctx.mats, ashlar: ctx.mats.tech(colour, { strength: mod === exit ? 0.6 : 1.0 }) };
     if (tunnel) {
       ctx.kit.corridor(z, z - tunnel);
+      areas.push({ x0: -1.6, x1: 1.6, z0: z + 1, z1: z - tunnel - 1 });
       const n = Math.max(1, Math.round(tunnel / 3));
       for (let k = 0; k < n; k++) {
         steps.push({
@@ -65,8 +75,10 @@ export async function buildPath(ctx, onProgress = () => {}) {
     chambers.push({ id: c.id, name: c.name, first, z });
     c.steps.forEach((s, k) => steps.push({ y: EYE, yaw: 0, pitch: 0, sky: 0, ...s, chamber: i, local: k }));
     for (const t of c.triggers) triggers.set(first + t.at, t.fire);
+    areas.push(...c.walk.areas);
+    solids.push(...c.walk.solids);
     z -= c.length;
     onProgress((i + 1) / ORDER.length);
   }
-  return { steps, chambers, triggers, end: z };
+  return { steps, chambers, triggers, walk: { areas, solids }, end: z };
 }

@@ -4,7 +4,7 @@ The atelier edition of Kier Russel Albania's portfolio: a full stack developer i
 
 Live site: https://hackieron.github.io/krna-atelier/
 
-The home page is **the ruin**: a first-person walk through a torch-lit ruin full of lost technology. Every scroll is a step. Harmless traps (with laser-grid scans) open the portfolio carved in stone. Tesseract projectors throw the app screens up as holograms, and paladin-mech knights guard the Shrine. At the way out, the contact is written in the stars, then snapped into a hologram sign. The atelier page is kept as the classic page at [/classic/](https://hackieron.github.io/krna-atelier/classic/), which is also where a browser without WebGL 2 is sent.
+The home page is **the ruin**: a first-person walk through a torch-lit ruin full of lost technology. The visitor chooses how to walk: follow the path, where every scroll is a step, or roam free with W A S D or the arrow keys, dragging to look, and go wherever they like. Harmless traps (with laser-grid scans) open the portfolio carved in stone. Tesseract projectors throw the app screens up as holograms, and paladin-mech knights guard the Shrine. At the way out, the contact is written in the stars, then snapped into a hologram sign. The atelier page is kept as the classic page at [/classic/](https://hackieron.github.io/krna-atelier/classic/), which is also where a browser without WebGL 2 is sent.
 
 It has the same content as the original portfolio, [hackieron/krna-portfolio](https://github.com/hackieron/krna-portfolio), which stays as it was. The footer links back to it.
 
@@ -48,9 +48,9 @@ npm run preview
 
 `index.html` with `src/Ruin.jsx` (the markup, prerendered by the same plugin through `<!--ruin:body-->`) and `src/ruin/`:
 
-- `main.js` checks for WebGL 2, wires the sound switches and loads the world behind the intro screen; "Light the torch" starts the walk.
-- `world.js` is the renderer, the scene, the walk and the frame loop. The walk is a path follower: every step sits on one path measured in paces, and the camera walks it at one steady speed, easing in from rest and braking only where it will stop. Steps asked for in a row (scrolling on, or holding a key or a step button) run together into one walk. Bloom and a grain pass on fast machines, three quality tiers that step down by themselves.
-- `path.js` puts the chambers in order along -z, joined by brick tunnels, and lists every step. Each chamber in `chambers/` builds itself and returns its steps and its trap:
+- `main.js` checks for WebGL 2, wires the sound switches and loads the world behind the intro screen. The intro asks how to walk (the path or free roam) and remembers the answer; "Light the torch" starts the walk that way. The HUD's Path / Roam switch changes it at any time.
+- `world.js` is the renderer, the scene, the walk and the frame loop. The walk is a path follower: every step sits on one path measured in paces, and the camera walks it at one steady speed, easing in from rest and braking only where it will stop. Steps asked for in a row (scrolling on, or holding a key or a step button) run together into one walk. Roaming free, the visitor walks where they like instead: W A S D walk and sidestep, the arrow keys walk and turn, Shift hurries, a drag turns the head, and a trap goes off when they come near its step or walk past it. Either way the nearest step counts as where they are, for the rail, the hints, the knights and the drone. Bloom and a grain pass on fast machines, three quality tiers that step down by themselves.
+- `path.js` puts the chambers in order along -z, joined by brick tunnels, and lists every step. Each chamber in `chambers/` builds itself and returns its steps, its trap and its ground for free roam (`walk`: the floor's areas and what stands on it):
   - `threshold.js`: dusk, a temple front with the name gilded on the lintel
   - `tablets.js`: two tablets of the law with the intro and the figures
   - `service.js`: a pressure plate sinks two stones to show the jobs
@@ -62,7 +62,8 @@ npm run preview
 - `corridor.js` is the building kit; `torch.js` the gloved hand and torch; `fire.js` the flames, embers and dust; `audio.js` the synthesised sound (off until the visitor turns it on).
 - The lost technology: each chamber glows in its own colour (`COLOURS` in `path.js`: gold, red, cyan, green, the five assistants' colours, starlight). Circuit veins run in the walls' mortar with a pulse that flows towards you (the `tech` material in `materials.js`). Conduits line the tunnel ribs, rune plates set off a laser grid (`ctx.scan` in `world.js`), and holo-glyphs float beside everything you can read. `drone.js` is the sentinel that follows you from the first tunnel. When you stop before something to read, it flies up beside it and scans it: a tight spotlight sweeps the text line by line, with a visible beam in the chamber's colour.
 - `models.js` loads the Blender models and gives their metal a dim reflection to catch.
-- `hud.js` and `controls.js`: the rail, hints, reading card, contact panel; wheel, keys, swipes and clicks.
+- `roam.js` is free roam's ground: the chambers' floor areas (the stair as a slope) narrowed by the visitor's width, and the pillars, plinths, braziers and alcoves widened by it. A move slides along whatever it meets, and a pillar that rises under the visitor shoulders them aside. In a dev build, `world.js` warns if any step stands where free roam can't reach.
+- `hud.js` and `controls.js`: the rail, hints, the Path / Roam switch, reading card, contact panel; wheel, keys, drags, swipes and clicks, for each way of walking.
 
 Everything carved is also in the page as plain text, clipped out of sight but never hidden, so screen readers and search engines read all of it; the reading card shows those same articles.
 

@@ -68,6 +68,22 @@ body:not(.is-walking) .ruin-hud, body:not(.is-walking) .ruin-rail, body:not(.is-
 .ruin-sound[aria-pressed="true"] .ruin-icon__flame { opacity: 1; animation: ruin-flick 1.4s infinite; }
 @keyframes ruin-flick { 0%, 100% { opacity: 1; } 40% { opacity: 0.75; } 60% { opacity: 0.95; } }
 
+/* the switch between the path and free roam */
+.ruin-mode {
+  display: inline-flex; gap: 2px; padding: 3px;
+  border: 1px solid color-mix(in oklab, var(--bone) 25%, transparent); border-radius: 999px;
+  background: rgba(12, 8, 6, 0.55); backdrop-filter: blur(6px);
+}
+.ruin-mode button {
+  min-height: 32px; padding: 0 13px; cursor: pointer; border: 0; border-radius: 999px; background: none;
+  font-family: var(--title); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--bone-dim);
+  transition: background 0.3s, color 0.3s;
+}
+.ruin-mode button:hover { color: var(--bone); }
+.ruin-mode button[aria-pressed="true"] { color: var(--soot); background: var(--gold); font-weight: 700; }
+/* roaming free, the ruin itself can be dragged round */
+body[data-walk="free"] .ruin-canvas { cursor: grab; }
+
 .ruin-rail { position: fixed; z-index: 3; right: clamp(12px, 2.4vw, 32px); top: 50%; translate: 0 -50%; transition: opacity 0.8s var(--ease); }
 .ruin-rail ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; position: relative; }
 .ruin-rail ol::before { content: ""; position: absolute; right: 13px; top: 14px; bottom: 14px; width: 1px; background: color-mix(in oklab, var(--bone) 22%, transparent); }
@@ -113,12 +129,12 @@ body:not(.is-walking) .ruin-hud, body:not(.is-walking) .ruin-rail, body:not(.is-
 
 /* --- intro ---------------------------------------------------------------- */
 .ruin-intro {
-  position: fixed; inset: 0; z-index: 4; display: grid; place-items: center; padding: 24px;
+  position: fixed; inset: 0; z-index: 4; display: flex; padding: 24px; overflow-y: auto;
   background: radial-gradient(ellipse at 50% 60%, rgba(30, 18, 10, 0.55), rgba(6, 4, 3, 0.92) 70%);
   transition: opacity 1.2s var(--ease), visibility 0s linear 0s;
 }
 .ruin-intro.is-gone { opacity: 0; pointer-events: none; }
-.ruin-intro__inner { max-width: 640px; text-align: center; }
+.ruin-intro__inner { max-width: 640px; margin: auto; text-align: center; }
 .ruin-intro__eyebrow { font-family: var(--title); font-size: 12px; letter-spacing: 0.34em; text-transform: uppercase; color: var(--gold); margin: 0 0 22px; }
 .ruin-intro__title {
   margin: 0; font-family: var(--title); font-weight: 700; font-size: clamp(34px, 6.4vw, 76px); line-height: 1.02; letter-spacing: 0.06em; text-transform: uppercase;
@@ -129,6 +145,34 @@ body:not(.is-walking) .ruin-hud, body:not(.is-walking) .ruin-rail, body:not(.is-
 .ruin-intro__lede { margin: 26px auto 0; max-width: 34em; font-size: clamp(18px, 2.2vw, 21px); line-height: 1.5; color: var(--bone); }
 .ruin-intro__bar { width: min(280px, 70%); height: 1px; margin: 30px auto 0; background: color-mix(in oklab, var(--bone) 15%, transparent); overflow: hidden; }
 .ruin-intro__bar span { display: block; height: 100%; background: var(--gold); transform-origin: 0 50%; scale: 0 1; transition: scale 0.4s var(--ease); }
+/* the choice of how to walk: two cards, each with a diamond like the rail's */
+.ruin-ways { min-width: 0; margin: 28px 0 0; padding: 0; border: 0; }
+.ruin-ways__legend { margin: 0 auto; padding: 0; font-family: var(--title); font-size: 12px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); }
+.ruin-ways__list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.ruin-way {
+  position: relative; display: grid; align-content: start; gap: 6px; padding: 17px 18px 18px 46px; cursor: pointer; text-align: left;
+  border: 1px solid color-mix(in oklab, var(--bone) 20%, transparent); background: rgba(12, 8, 6, 0.45);
+  transition: border-color 0.3s, background 0.3s;
+}
+.ruin-way:hover { border-color: color-mix(in oklab, var(--gold) 55%, transparent); }
+.ruin-way:has(:checked) { border-color: var(--gold); background: linear-gradient(180deg, rgba(210, 169, 92, 0.16), rgba(210, 169, 92, 0.04)); }
+.ruin-way:has(:focus-visible) { outline: 2px solid var(--gold); outline-offset: 3px; }
+.ruin-way input {
+  appearance: none; position: absolute; left: 19px; top: 21px; width: 12px; height: 12px; margin: 0; rotate: 45deg; cursor: pointer;
+  border: 1px solid color-mix(in oklab, var(--bone) 45%, transparent); background: var(--soot);
+  transition: background 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+.ruin-way input:checked { border-color: var(--gold); background: var(--gold); box-shadow: 0 0 12px rgba(230, 150, 60, 0.6); }
+.ruin-way input:focus-visible { outline: none; }
+.ruin-way__name { font-family: var(--title); font-weight: 700; font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--bone); }
+.ruin-way__how { font-size: 16px; line-height: 1.45; color: var(--bone-dim); }
+/* keycaps, in a plain sans like real ones (Cinzel draws the arrows too small) */
+.ruin-way kbd {
+  display: inline-block; min-width: 1.8em; padding: 0 5px; text-align: center; vertical-align: 1px;
+  font-family: system-ui, sans-serif; font-weight: 600; font-size: 11px; line-height: 1.75; color: var(--bone);
+  border: 1px solid color-mix(in oklab, var(--bone) 35%, transparent); border-bottom-width: 2px; border-radius: 4px;
+}
+.ruin-intro[data-state="nogl"] .ruin-ways { opacity: 0.25; pointer-events: none; }
 .ruin-intro__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 24px; margin-top: 26px; }
 .ruin-enter {
   display: inline-flex; align-items: center; gap: 12px; min-height: 54px; padding: 0 28px 0 22px; cursor: pointer;
@@ -142,11 +186,24 @@ body:not(.is-walking) .ruin-hud, body:not(.is-walking) .ruin-rail, body:not(.is-
 .ruin-enter .ruin-icon { color: var(--gold); }
 .ruin-check { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-family: var(--title); font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--bone-dim); }
 .ruin-check input { width: 18px; height: 18px; accent-color: var(--gold); }
-.ruin-intro__keys { margin: 22px 0 0; font-size: 16px; font-style: italic; color: var(--bone-dim); }
+.ruin-intro__keys { margin: 20px 0 0; font-size: 16px; font-style: italic; color: var(--bone-dim); }
 .ruin-intro__fallback { margin: 18px 0 0; color: var(--bone); }
 .ruin-intro:not([data-state="nogl"]) .ruin-intro__fallback { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .ruin-intro[data-state="nogl"] .ruin-intro__bar, .ruin-intro[data-state="nogl"] .ruin-intro__actions, .ruin-intro[data-state="nogl"] .ruin-intro__keys { opacity: 0.25; pointer-events: none; }
 .ruin-intro__classic { display: inline-block; margin-top: 14px; }
+/* a short screen (a 720px laptop) still takes the whole intro without scrolling */
+@media (max-height: 820px) and (min-width: 641px) {
+  .ruin-intro__eyebrow { margin-bottom: 14px; }
+  .ruin-intro__title { font-size: clamp(34px, min(6.4vw, 8.6vh), 76px); }
+  .ruin-intro__lede { margin-top: 18px; }
+  .ruin-intro__bar { margin-top: 20px; }
+  .ruin-ways { margin-top: 18px; }
+  .ruin-way { padding-top: 14px; padding-bottom: 15px; }
+  .ruin-way input { top: 18px; }
+  .ruin-intro__actions { margin-top: 18px; }
+  .ruin-intro__keys { margin-top: 14px; }
+  .ruin-intro__classic { margin-top: 6px; }
+}
 
 /* --- reading card ---------------------------------------------------------- */
 .ruin-card {
@@ -205,6 +262,14 @@ body:not(.is-walking) .ruin-hud, body:not(.is-walking) .ruin-rail, body:not(.is-
   .ruin-rail__name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .ruin-rail__num { width: 30px; height: 30px; font-size: 8px; }
   .ruin-hud__actions { gap: 4px; }
+  .ruin-link__more { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .ruin-mode button { padding: 0 10px; letter-spacing: 0.14em; }
+  .ruin-ways__list { grid-template-columns: 1fr; gap: 8px; }
+  .ruin-way { padding: 13px 16px 14px 42px; }
+  .ruin-way input { left: 17px; top: 17px; }
+  .ruin-intro__lede { margin-top: 18px; }
+  .ruin-intro__bar { margin-top: 22px; }
+  .ruin-ways { margin-top: 20px; }
   .ruin-sound__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .ruin-sound { padding: 0 10px; }
   .ruin-hint { font-size: 10px; letter-spacing: 0.18em; bottom: max(34px, env(safe-area-inset-bottom)); max-width: 62vw; white-space: normal; }

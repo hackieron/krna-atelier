@@ -1,7 +1,9 @@
 // The threshold: dusk, outside a ruined temple front. The name is carved and
 // gilded on the lintel over the door, two braziers burn either side of it,
 // and the walk starts a few paces back on the sand. The ruin proper begins at
-// z = 0, the facade's face.
+// z = 0, the facade's face. A visitor roaming free has the sand in front of
+// the facade, out to its ends, and the pillars, braziers and fallen stones on
+// it stand in their way.
 import * as THREE from "three";
 import { profile } from "@/data.js";
 import { FONT_TITLE, GILT } from "../materials.js";
@@ -56,10 +58,26 @@ export async function build(ctx, z0) {
     name: "Threshold",
     length: 0,
     steps: [
-      { x: 0, z: z0 + 13, pitch: 9, sky: 1, hint: "Scroll, swipe or press ↑ to walk" },
+      // the first stop says how to move, in whichever way the visitor walks
+      { x: 0, z: z0 + 13, pitch: 9, sky: 1, how: true },
       { x: 0, z: z0 + 8.5, pitch: 13, sky: 1 },
       { x: 0, z: z0 + 4.6, pitch: 19, sky: 1, hint: "Click the inscription to read it" },
     ],
     triggers: [],
+    walk: {
+      areas: [{ x0: -9.8, x1: 9.8, z0, z1: z0 + 17.3 }],
+      solids: [
+        { x: -3.3, z: z0 + 1.1, r: 0.55 },
+        { x: 3.3, z: z0 + 1.1, r: 0.55 },
+        { x: -6.6, z: z0 + 1.6, r: 0.55 },
+        { x: 6.4, z: z0 + 1.4, r: 0.55 },
+        { x: -2.3, z: z0 + 1.6, r: 0.3 },
+        { x: 2.3, z: z0 + 1.6, r: 0.3 },
+        { x: -6.2, z: z0 + 3, r: 1.0 },
+        { x: 7.5, z: z0 + 4.5, r: 0.8 },
+        { x: 2.4, z: z0 + 9, r: 0.6 },
+        { x: -5.2, z: z0 + 5.5, r: 0.75 },
+      ],
+    },
   };
 }

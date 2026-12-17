@@ -29,6 +29,7 @@ export async function build(ctx, z0) {
 
   const fires = [];
   const knights = [];
+  const solids = [];
   const steps = [
     { x: 0, z: z0 - 1.3, hint: "Something stirs" },
     { x: 0, z: z0 - 2.6, trap: true },
@@ -77,6 +78,13 @@ export async function build(ctx, z0) {
     });
     plaque.rotation.order = "YXZ";
     plaque.rotation.x = -0.95;
+
+    // the alcove with its knight, the lectern and the brazier bar the way
+    solids.push(
+      { x0: side * 4.15, x1: side * 5, z0: z - 1.15, z1: z + 1.15 },
+      { x0: side * 3.2, x1: side * 3.7, z0: z - 0.42, z1: z + 0.42 },
+      { x: side * 4.1, z: z + 1.3, r: 0.3 },
+    );
 
     const b = kit.brazier(side * 4.1, z + 1.3, { colour: a.accent, scale: 0.85 });
     fires.push(ctx.lit(b, 0));
@@ -133,5 +141,12 @@ export async function build(ctx, z0) {
     return tl;
   };
 
-  return { id: "shrine", name: "Shrine", length: L, steps, triggers: [{ at: 1, fire }] };
+  return {
+    id: "shrine",
+    name: "Shrine",
+    length: L,
+    steps,
+    triggers: [{ at: 1, fire }],
+    walk: { areas: [{ x0: -5, x1: 5, z0, z1 }], solids },
+  };
 }

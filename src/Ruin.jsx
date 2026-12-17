@@ -2,9 +2,12 @@
 // HTML (scripts/vite-atelier.js) like the atelier page.
 //
 // - the canvas the ruin draws into, a vignette over it, and a fade for jumps
-// - the HUD: my name, the classic page, the sound torch, the rail of
-//   chambers, the hint line, and step buttons for touch and keyboard
-// - the intro screen with its "Light the torch" button and load bar
+// - the HUD: my name, the classic page, the switch between the path and
+//   free roam, the sound torch, the rail of chambers, the hint line, and step
+//   buttons for touch and keyboard
+// - the intro screen with its load bar, the choice of how to walk (the path,
+//   by scrolling, or free roam, with the keys) and the "Light the torch"
+//   button
 // - the reading card and the contact panel that opens under the stars
 // - and the whole portfolio again as plain, semantic text. It is clipped out
 //   of sight but never hidden, so a screen reader or a search engine reads
@@ -34,7 +37,13 @@ export default function Ruin({ classic }) {
           <span className="ruin-brand__name">{profile.name}</span>
         </a>
         <div className="ruin-hud__actions">
-          <a className="ruin-link" href={classic}>Classic page</a>
+          <a className="ruin-link" href={classic}>
+            Classic<span className="ruin-link__more"> page</span>
+          </a>
+          <div className="ruin-mode" role="group" aria-label="How you walk">
+            <button type="button" data-mode="path" aria-pressed="true">Path</button>
+            <button type="button" data-mode="free" aria-pressed="false">Roam</button>
+          </div>
           <button className="ruin-sound" type="button" aria-pressed="false" data-sound>
             <TorchIcon />
             <span className="ruin-sound__label">Sound off</span>
@@ -74,10 +83,30 @@ export default function Ruin({ classic }) {
             {profile.role} · {profile.location}
           </p>
           <p className="ruin-intro__lede">
-            Take the torch and walk the ruin. Every step is a scroll. The traps are harmless, and each one opens a part of
-            my work. The way out is under the stars.
+            Take the torch and walk the ruin. The traps are harmless, and each one opens a part of my work. The way out
+            is under the stars.
           </p>
           <div className="ruin-intro__bar" aria-hidden="true"><span /></div>
+          <fieldset className="ruin-ways">
+            <legend className="ruin-ways__legend">How would you like to walk?</legend>
+            <div className="ruin-ways__list">
+              <label className="ruin-way">
+                <input type="radio" name="ruin-way" value="path" defaultChecked data-way />
+                <span className="ruin-way__name">Follow the path</span>
+                <span className="ruin-way__how" data-touch="Swipe up, or hold the arrow. The walk is laid out for you, stop by stop.">
+                  Scroll, swipe or press <kbd>↑</kbd> <kbd>↓</kbd>. The walk is laid out for you, stop by stop.
+                </span>
+              </label>
+              <label className="ruin-way">
+                <input type="radio" name="ruin-way" value="free" data-way />
+                <span className="ruin-way__name">Roam free</span>
+                <span className="ruin-way__how" data-touch="Hold the arrow to walk, and drag to look. Wander wherever you like.">
+                  <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrow keys to walk, and drag to look. Wander
+                  wherever you like.
+                </span>
+              </label>
+            </div>
+          </fieldset>
           <div className="ruin-intro__actions">
             <button className="ruin-enter" type="button" disabled data-enter>
               <TorchIcon />
@@ -87,7 +116,7 @@ export default function Ruin({ classic }) {
               <input type="checkbox" data-sound-intro /> Play sound
             </label>
           </div>
-          <p className="ruin-intro__keys">Scroll, swipe or use the arrow keys to walk. Move the mouse to look. Click what is carved.</p>
+          <p className="ruin-intro__keys">Click or tap what is carved to read it. You can switch ways at any time, top right.</p>
           <p className="ruin-intro__fallback">
             This walk needs WebGL 2, which this browser does not offer. The <a href={classic}>classic page</a> has all of it.
           </p>
