@@ -1,0 +1,2 @@
+band y/H 0.00..1.00   vs reference-cutout.png
+  reference.png                      interior difference 0.2050   (21095 cells)

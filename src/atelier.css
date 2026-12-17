@@ -1,0 +1,103 @@
+/* The atelier edition's own rules, on top of the taste kit (public/kit).
+   The kit sets the grid, the type scale, the nav, the buttons and the moments;
+   this adds the frames the layout needs and the few quiet details that make it
+   read as a jeweller's window rather than a template: the italic role in the
+   h1, bronze numerals, hairline dashes for lists. */
+
+/* The h1's second half in Instrument Serif's italic, in bronze. */
+.hero h1 em { font-style: italic; color: var(--accent); }
+.ground-inverse h1 em { color: var(--accent); }
+
+/* The hero stage: the still poster first (an img.is-cutout, so the kit lays the
+   product out with no box), then the live lineup (hero.js) faded in over it in
+   the same box the poster is contained in. */
+.hero__stage > canvas.atelier-live {
+  position: absolute; left: 0; top: 5%; width: 100%; height: 91%;
+  opacity: 0; transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hero__stage.is-live > canvas.atelier-live { opacity: 1; }
+.hero__stage > img.is-cutout { transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+.hero__stage.is-live > img.is-cutout { opacity: 0; }
+.atelier-pause {
+  position: absolute; right: 0; bottom: 0; z-index: 1;
+  display: inline-grid; place-items: center; width: 44px; height: 44px;
+  border: 1px solid var(--line); border-radius: 999px; background: color-mix(in oklab, var(--bg) 82%, transparent);
+  color: var(--ink); cursor: pointer;
+}
+.atelier-pause svg { width: 14px; height: 14px; }
+
+/* A photograph beside a split's text: the height of the screen's content box
+   (--ly-fit, from the kit), so every split section is filled to its foot. */
+.atelier-photo { position: relative; overflow: hidden; border-radius: var(--r-lg); height: var(--ly-fit, 640px); background: var(--surface); }
+.atelier-photo > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.atelier-photo--stack > img { object-position: 50% 55%; }
+@media (max-width: 1023px) {
+  .atelier-photo { height: auto; aspect-ratio: 4 / 5; margin-top: var(--s-7); }
+  .atelier-photo--stack { aspect-ratio: 5 / 4; }
+}
+
+/* picture-develops: the Inventory plate, as tall as the text beside it */
+.develop { margin: 0; border-radius: var(--r-lg); overflow: hidden; height: var(--ly-fit, 640px); }
+.develop > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 1023px) { .develop { height: auto; aspect-ratio: 4 / 3; margin-top: var(--s-7); } }
+
+/* The Inventory highlights are sentences, not names: the text weight. */
+.rows .atelier-line { font-weight: 400; }
+
+/* The stack's tools: a short row of icon tiles in each layer's row; on a
+   phone they drop under the layer's line instead of pushing past the edge. */
+.atelier-tools { display: inline-flex; gap: 6px; }
+.rows > li > .atelier-tools { align-self: start; }
+@media (max-width: 639px) {
+  .rows > li > .atelier-tools { grid-column: 1; grid-row: auto; justify-self: start; }
+}
+
+/* The two jobs' points, each with a short bronze rule in place of a bullet. */
+.atelier-points { display: grid; gap: var(--s-2); }
+.atelier-points > li { position: relative; padding-left: 28px; max-width: 60ch; }
+.atelier-points > li::before {
+  content: ""; position: absolute; left: 0; top: 0.75em; width: 14px; height: 1px; background: var(--accent);
+}
+.atelier-job h3 { margin: 0; }
+/* the tools line closes the job: a little air above it, so it reads as its own line */
+.atelier-job > .t-small:last-child { margin-top: var(--s-1); }
+.atelier-at { color: var(--muted); }
+
+/* The six assistants: two columns of three, each h3 led by its numeral in
+   the display face's italic, in bronze. */
+.atelier-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-5) var(--gutter); }
+.atelier-steps > li { display: grid; gap: var(--s-1); align-content: start; }
+.atelier-steps h3 { margin: 0; display: flex; align-items: baseline; gap: var(--s-3); }
+/* The numerals are proportional ("01" is narrower than "02"), so the number
+   takes a fixed width and every step's title starts on one line. */
+.atelier-step-num { flex: 0 0 1.25em; font-style: italic; color: var(--accent); }
+@media (max-width: 639px) { .atelier-steps { grid-template-columns: 1fr; } }
+
+/* Technologies: the four groups two by two beside the tiles, each tool on
+   one line with where I used it at its end. */
+/* The groups' second column starts on a page column line: halves of the
+   full row on a tablet, and on desktop four of the text column's seven
+   columns, then three (the two groups with the longer "used at" notes take
+   the wider column on the left). */
+.atelier-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-6) var(--gutter); margin-top: var(--s-6); }
+@media (min-width: 1024px) {
+  .atelier-groups { grid-template-columns: calc((100% - 6 * var(--gutter)) * 4 / 7 + 3 * var(--gutter)) minmax(0, 1fr); }
+}
+.atelier-group { margin: 0 0 var(--s-3); }
+.atelier-tools-list > li {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--s-3);
+  padding-block: var(--s-2); border-bottom: 1px solid var(--line);
+}
+.atelier-tools-list > li:first-child { padding-top: 0; }
+.atelier-tool { font-weight: 500; }
+@media (max-width: 639px) { .atelier-groups { grid-template-columns: 1fr; } }
+
+/* The nav marks the section you are in (main.js sets aria-current="true"),
+   with the kit's own underline for the current page. */
+.nav__link[aria-current="true"]::after {
+  content: ""; position: absolute; left: var(--s-3); right: var(--s-3); bottom: -2px; height: 2px; border-radius: 2px; background: currentColor;
+}
+
+/* On a phone the h2 bottoms out at 30px, so the h3 steps down to 22px to keep
+   the levels a clear step apart. */
+@media (max-width: 639px) { :root { --t-h3: 22px; } }

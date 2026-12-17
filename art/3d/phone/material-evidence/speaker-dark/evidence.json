@@ -1,0 +1,86 @@
+{
+  "ok": true,
+  "verdict": "pass",
+  "confidence": 0.765,
+  "estimatedFidelity": 0.765,
+  "targetThreshold": 0.7,
+  "materialId": "speaker-dark",
+  "sourceImage": "/home/user/krna-portfolio/art/3d/phone/material-crops/speaker.png",
+  "outDir": "/home/user/krna-portfolio/art/3d/phone/material-evidence/speaker-dark",
+  "palette": [
+    "#272831",
+    "#2B2C34",
+    "#2E2F38",
+    "#34353E",
+    "#262730"
+  ],
+  "maps": {
+    "albedo": {
+      "path": "/home/user/krna-portfolio/art/3d/phone/material-evidence/speaker-dark/speaker-dark_albedo.png",
+      "url": "speaker-dark_albedo.png",
+      "channel": "albedo",
+      "source": "reference-pixel-extraction"
+    },
+    "roughness": {
+      "path": "/home/user/krna-portfolio/art/3d/phone/material-evidence/speaker-dark/speaker-dark_roughness.png",
+      "url": "speaker-dark_roughness.png",
+      "channel": "roughness",
+      "source": "reference-pixel-extraction"
+    },
+    "height": {
+      "path": "/home/user/krna-portfolio/art/3d/phone/material-evidence/speaker-dark/speaker-dark_height.png",
+      "url": "speaker-dark_height.png",
+      "channel": "height",
+      "source": "reference-pixel-extraction"
+    },
+    "normal": {
+      "path": "/home/user/krna-portfolio/art/3d/phone/material-evidence/speaker-dark/speaker-dark_normal.png",
+      "url": "speaker-dark_normal.png",
+      "channel": "normal",
+      "source": "reference-pixel-extraction"
+    },
+    "ao": {
+      "path": "/home/user/krna-portfolio/art/3d/phone/material-evidence/speaker-dark/speaker-dark_ao.png",
+      "url": "speaker-dark_ao.png",
+      "channel": "ao",
+      "source": "reference-pixel-extraction"
+    }
+  },
+  "diagnostics": {
+    "sourceWidth": 8,
+    "sourceHeight": 3,
+    "mapSize": 1024,
+    "cropBBoxPixels": {
+      "x": 0,
+      "y": 0,
+      "width": 8,
+      "height": 3
+    },
+    "mask": {
+      "backgroundColor": "#3B3C45",
+      "backgroundNoise": 41.569,
+      "transparentPixelFraction": 0.0,
+      "foregroundCoverage": 0.375
+    },
+    "mapStats": {
+      "valueRange": 0.08,
+      "heightP90Gradient": 0.01124,
+      "roughnessBase": 0.68,
+      "roughnessVariation": 0.05,
+      "normalStrength": 0.169,
+      "blurRadius": 21
+    },
+    "palette": [
+      "#272831",
+      "#2B2C34",
+      "#2E2F38",
+      "#34353E",
+      "#262730"
+    ]
+  },
+  "warnings": [
+    "single-image inverse rendering cannot prove true physical PBR; confidence is capped",
+    "low value range weakens height/roughness inference"
+  ],
+  "limitation": "single-image PBR extraction is an estimate; 70%+ extraction confidence still needs render screenshot review"
+}

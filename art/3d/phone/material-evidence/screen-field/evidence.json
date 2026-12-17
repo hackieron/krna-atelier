@@ -1,0 +1,89 @@
+{
+  "ok": false,
+  "verdict": "conditional",
+  "confidence": 0.651,
+  "estimatedFidelity": 0.651,
+  "targetThreshold": 0.7,
+  "materialId": "screen-field",
+  "sourceImage": "/home/user/krna-portfolio/art/3d/phone/material-crops/screen.png",
+  "outDir": "/home/user/krna-portfolio/art/3d/phone/material-evidence/screen-field",
+  "palette": [
+    "#E4E0DC",
+    "#E5E1DF",
+    "#E2E1DD",
+    "#E5DCEB",
+    "#A89BBA"
+  ],
+  "maps": {
+    "albedo": {
+      "path": "/home/user/krna-portfolio/art/3d/phone/material-evidence/screen-field/screen-field_albedo.png",
+      "url": "screen-field_albedo.png",
+      "channel": "albedo",
+      "source": "reference-pixel-extraction"
+    },
+    "roughness": {
+      "path": "/home/user/krna-portfolio/art/3d/phone/material-evidence/screen-field/screen-field_roughness.png",
+      "url": "screen-field_roughness.png",
+      "channel": "roughness",
+      "source": "reference-pixel-extraction"
+    },
+    "height": {
+      "path": "/home/user/krna-portfolio/art/3d/phone/material-evidence/screen-field/screen-field_height.png",
+      "url": "screen-field_height.png",
+      "channel": "height",
+      "source": "reference-pixel-extraction"
+    },
+    "normal": {
+      "path": "/home/user/krna-portfolio/art/3d/phone/material-evidence/screen-field/screen-field_normal.png",
+      "url": "screen-field_normal.png",
+      "channel": "normal",
+      "source": "reference-pixel-extraction"
+    },
+    "ao": {
+      "path": "/home/user/krna-portfolio/art/3d/phone/material-evidence/screen-field/screen-field_ao.png",
+      "url": "screen-field_ao.png",
+      "channel": "ao",
+      "source": "reference-pixel-extraction"
+    }
+  },
+  "diagnostics": {
+    "sourceWidth": 80,
+    "sourceHeight": 7,
+    "mapSize": 1024,
+    "cropBBoxPixels": {
+      "x": 0,
+      "y": 0,
+      "width": 80,
+      "height": 7
+    },
+    "mask": {
+      "backgroundColor": "#E2DFDF",
+      "backgroundNoise": 6.403,
+      "transparentPixelFraction": 0.0,
+      "foregroundCoverage": 1.0
+    },
+    "mapStats": {
+      "valueRange": 0.08,
+      "heightP90Gradient": 0.01136,
+      "roughnessBase": 0.682,
+      "roughnessVariation": 0.05,
+      "normalStrength": 0.17,
+      "blurRadius": 21
+    },
+    "palette": [
+      "#E4E0DC",
+      "#E5E1DF",
+      "#E2E1DD",
+      "#E5DCEB",
+      "#A89BBA"
+    ]
+  },
+  "warnings": [
+    "foreground mask is tiny; material extraction is likely unreliable",
+    "image is not clearly isolated from background; using most pixels as material evidence",
+    "object/background separation is weak",
+    "single-image inverse rendering cannot prove true physical PBR; confidence is capped",
+    "low value range weakens height/roughness inference"
+  ],
+  "limitation": "single-image PBR extraction is an estimate; 70%+ extraction confidence still needs render screenshot review"
+}

@@ -1,0 +1,37 @@
+{
+  "model": "notched-smartphone",
+  "parts": [
+    {
+      "name": "shell",
+      "kind": "part",
+      "module": "shell",
+      "triangles": 172
+    },
+    {
+      "name": "screen",
+      "kind": "part",
+      "module": "screen",
+      "triangles": 172
+    },
+    {
+      "name": "notch",
+      "kind": "part",
+      "module": "notch",
+      "triangles": 60
+    },
+    {
+      "name": "speaker",
+      "kind": "part",
+      "module": "speaker",
+      "triangles": 68
+    },
+    {
+      "name": "lens",
+      "kind": "part",
+      "module": "lens",
+      "triangles": 288
+    }
+  ],
+  "unnamedMeshes": 0,
+  "integralMeshes": 0
+}

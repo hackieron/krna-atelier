@@ -1,0 +1,42 @@
+STATUS pass=blockout completed=0 blocked=blockout requires a browser screenshot and self-correction review before structural-pass unlocks next=diagnose_render.py
+{
+  "passed": true,
+  "checks": {
+    "silhouetteIoU": 0.9558,
+    "aspectRatioDelta": 0.0207,
+    "scaleDelta": 0.0095,
+    "bilateralSymmetryError": 0.2723,
+    "colorDelta": {
+      "checked": 5,
+      "maxDeltaE": 48.89,
+      "perComponent": [
+        {
+          "componentId": null,
+          "deltaE": 28.32
+        },
+        {
+          "componentId": null,
+          "deltaE": 21.05
+        },
+        {
+          "componentId": null,
+          "deltaE": 28.32
+        },
+        {
+          "componentId": null,
+          "deltaE": 45.71
+        },
+        {
+          "componentId": null,
+          "deltaE": 48.89
+        }
+      ],
+      "gated": false
+    }
+  },
+  "failures": [],
+  "maskWarnings": [],
+  "renderHash": "4030219b4603e0a1",
+  "passId": "blockout",
+  "mapStrippedRender": "renders/blockout/stripped.png"
+}

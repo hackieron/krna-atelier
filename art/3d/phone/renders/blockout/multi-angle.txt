@@ -1,0 +1,6 @@
+reference area fraction: 0.4068
+collapse ratio threshold: 0.15
+  [ok] renders/blockout/reference.png area=0.4023 ratio=0.9890
+  [ok] renders/blockout/threequarter.png area=0.3414 ratio=0.8394
+  [DEGENERATE] renders/blockout/right.png area=0.0418 ratio=0.1029
+verdict: DEGENERATE-VIEW DETECTED

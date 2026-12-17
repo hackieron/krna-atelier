@@ -1,1 +1,61 @@
 # krna-atelier
+
+The atelier edition of Kier Russel Albania's portfolio: a full stack developer in the Philippines, set like a luxury house's site. It uses ivory, espresso and bronze, Instrument Serif over Instrument Sans, hairlines instead of boxes, and one section to a screen. Bronze-banded 3D phones show the real apps.
+
+Live site: https://hackieron.github.io/krna-atelier/
+
+It has the same content as the original portfolio, [hackieron/krna-portfolio](https://github.com/hackieron/krna-portfolio), which stays as it was. The footer links back to it.
+
+## Develop
+
+```bash
+npm install
+npm run dev       # http://localhost:5173/krna-atelier/
+npm run lint
+npm run build     # vite build -> dist/
+npm run preview
+```
+
+`npm run lint` and `npm run build` are the checks to run before pushing.
+
+## How it's put together
+
+- **Content** lives in `src/data.js`, carried over unchanged from the original portfolio. `src/copy.js` reads it and only adds what this layout needs: the longer section headings, the DateMate chapters and the picture descriptions. A fact that changes belongs in both repositories.
+- **The page** is `src/Atelier.jsx`, written in React but shipped as plain HTML. `scripts/vite-atelier.js` renders it into `index.html`'s `<!--atelier:body-->` marker, through the dev server while you work and once more in a build, so the page needs no React in the browser and reads complete with scripts off. Its own CSS is `src/atelier.css`.
+- **The page's script**, `src/main.js`, is small:
+  - It keeps the footer clock on Manila time.
+  - It marks the nav link of the section you're in.
+  - It gives a section that ends between one and a half and two screens the whole two on phones and tablets, so the next one never peeks in at its foot.
+  - It loads the live hero.
+- **The design system** is the tasteskill kit in `public/kit/`: grid, type scale, nav, footer, buttons, the hover layer, the hero's entrance and two scroll moments (DateMate's photo chapters and the Inventory picture that develops in). The real tool icons are in `public/icons/`.
+
+## The 3D phone
+
+The phone is a procedural Three.js model rebuilt from `art/devices.webp` with the img2threejs skill. No 3D files were downloaded and no mesh services were used. `art/3d/phone/` holds the whole run, and its README tells that story.
+
+- `src/phone/dress.js` wraps the generated factory without editing it. It adds glass, a bronze or champagne band, a bevelled edge and a real app screenshot shown as a lit display.
+- `src/phone/scenes.js` sets out every arrangement: the hero's lineup, the DateMate flat-lays, the Inventory column, the exploded Stack view, the menu card, the icon tiles and the Workflow staircase.
+- `src/hero.js` runs the hero's five phones live in WebGL 2. Three.js only loads when motion is allowed. The first frame has to draw before the canvas replaces the still render, the scene sleeps when it's off screen, and a button pauses it.
+
+## Pictures
+
+Every picture on the page is a still of those scenes, or one of the original portfolio's illustrations graded in a bronze duotone. To change them:
+
+```bash
+npm run dev                                   # the plates are served by the dev server
+node scripts/render-atelier.cjs [plate ...]   # art/3d/phone/plates -> art/renders/*.png (2x, ignored by git)
+python3 scripts/make-atelier-art.py           # -> src/assets/atelier/*.webp, each with a 720px phone copy
+```
+
+`scripts/upscale-art.py` made the 2x illustrations (`art/devices@2x.webp`, `art/devices-wide@2x.webp`); its docstring covers the model and the CPU-only PyTorch setup.
+
+## Checks
+
+The page was built with the tasteskill skill (`.claude/skills/design-taste-frontend`). Its finish gate passes, and `.taste-skill/waivers.json` lists the four findings judged false, each with its reason:
+
+- three are Three.js's own shader code, which the checker reads as GLSL names;
+- one is the phone number, which is the owner's own.
+
+## Deploy
+
+Pushing to `main` runs `.github/workflows/deploy.yml`, which builds the site and publishes `dist/` to GitHub Pages. The repository's Pages source must be set to GitHub Actions (Settings → Pages). The workflow passes the Pages base path and address into the build, so the base path and the share tags follow a rename or a custom domain.

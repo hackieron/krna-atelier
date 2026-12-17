@@ -1,0 +1,14 @@
+{
+  "admitted": true,
+  "reasons": [],
+  "provenance": {
+    "viewpoint": "reference",
+    "sourcePath": "/home/user/krna-portfolio/art/3d/phone/reference.png",
+    "width": 235,
+    "height": 280,
+    "foregroundCoverage": 0.6075,
+    "largestComponentFraction": 0.6736,
+    "pHash": 13355857604366137428,
+    "duplicateOfHash": null
+  }
+}

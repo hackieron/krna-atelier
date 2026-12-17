@@ -1,0 +1,11 @@
+{
+  "reference": "reference.png",
+  "verdict": "conditional",
+  "reasons": [
+    "one obvious target object (a smartphone) with a strong rounded-rectangle silhouette",
+    "macro shape clear; approximable with an extruded rounded rectangle and inset panels",
+    "one view only and low resolution (235x280): back face, far flank buttons and exact thickness are hidden or undetermined",
+    "stylised clay render: the on-screen UI is content, to be replaced with real app screenshots on the page"
+  ],
+  "acceptedStylization": "stylised hero render for a portfolio page; not manufacturing geometry"
+}

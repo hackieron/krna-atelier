@@ -1,0 +1,17 @@
+node_modules
+dist
+.env
+.DS_Store
+
+# The 2x PNG renders: scripts/render-atelier.cjs makes them again
+art/renders/
+# Python and search caches the skills leave behind
+__pycache__/
+.claude/skills/img2threejs/.cache/
+# tasteskill's checker state (its Chrome profile and gate output); the
+# waivers and the deal histories are kept
+.taste-skill/chrome-*
+.taste-skill/gate/
+.taste-skill/gate.json
+.taste-skill/build.done.json
+.taste-skill/build.json

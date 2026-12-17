@@ -1,0 +1,22 @@
+[
+  {
+    "check": "shader-lint",
+    "target": "sampler3D",
+    "reason": "Three.js r187's own light-probe chunk: sampler3D is a GLSL ES 3.00 type on WebGL2, not a name; the hero checks its first frame drew and keeps the still otherwise"
+  },
+  {
+    "check": "shader-lint",
+    "target": "sampler2DShadow",
+    "reason": "Three.js r187's own shadow-map chunk: sampler2DShadow is a GLSL ES 3.00 type on WebGL2, not a name; the hero checks its first frame drew and keeps the still otherwise"
+  },
+  {
+    "check": "shader-lint",
+    "target": "common",
+    "reason": "Three.js's #include <common> is a chunk name its preprocessor replaces before the GPU sees the shader; the hero keeps its still if a frame does not draw"
+  },
+  {
+    "check": "phone-number",
+    "target": "+63 926 271 1181",
+    "reason": "the owner's own mobile number, given in the brief (src/data.js) and printed on the original edition; this is the owner's real portfolio, not a client stand-in"
+  }
+]

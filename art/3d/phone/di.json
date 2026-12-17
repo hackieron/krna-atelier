@@ -1,0 +1,192 @@
+{
+  "sourceImage": "/home/user/krna-portfolio/art/3d/phone/reference.png",
+  "zonesDir": "/home/user/krna-portfolio/art/3d/phone/di-zones",
+  "detailInventory": {
+    "scanMethod": "grid-3x3",
+    "targetMinDetails": 9,
+    "note": "Enumerate every identity-defining small detail before authoring the spec. Each detail must map to a component.localFeatures entry or material.localOverrides entry, never prose only. Use forge/stage1_intake/build_detail_inventory.py to scan zones.",
+    "details": [
+      {
+        "id": "d-corner-radius",
+        "kind": "bevel",
+        "description": "Large constant corner radius on the shell, 0.17 x width, on all four corners.",
+        "region": {
+          "x": 0.12,
+          "y": 0.05,
+          "width": 0.76,
+          "height": 0.9,
+          "units": "normalized"
+        },
+        "scale": "macro",
+        "affects": "silhouette",
+        "mapsTo": {
+          "type": "localFeature",
+          "ref": "shell.corner-radius"
+        },
+        "evidenceRef": "di-zones/zone-r0c1.png",
+        "confidence": 0.85
+      },
+      {
+        "id": "d-bezel-band",
+        "kind": "bevel",
+        "description": "Uniform charcoal bezel ring, 0.045 x width, with a soft bright rim highlight along the upper-left edge (a rounded lip).",
+        "region": {
+          "x": 0.1,
+          "y": 0.05,
+          "width": 0.8,
+          "height": 0.9,
+          "units": "normalized"
+        },
+        "scale": "meso",
+        "affects": "form+roughness",
+        "mapsTo": {
+          "type": "localFeature",
+          "ref": "shell.bezel-lip"
+        },
+        "evidenceRef": "di-zones/zone-r1c0.png",
+        "confidence": 0.8
+      },
+      {
+        "id": "d-notch",
+        "kind": "seam",
+        "description": "Notch housing hanging from the top bezel, 0.42 x screen width, 0.07 x screen height, rounded lower corners.",
+        "region": {
+          "x": 0.42,
+          "y": 0.08,
+          "width": 0.3,
+          "height": 0.12,
+          "units": "normalized"
+        },
+        "scale": "meso",
+        "affects": "silhouette",
+        "mapsTo": {
+          "type": "localFeature",
+          "ref": "notch.housing"
+        },
+        "evidenceRef": "di-zones/zone-r0c1.png",
+        "confidence": 0.8
+      },
+      {
+        "id": "d-speaker",
+        "kind": "linework",
+        "description": "Speaker slot: a short dark capsule groove centred in the notch.",
+        "region": {
+          "x": 0.55,
+          "y": 0.12,
+          "width": 0.1,
+          "height": 0.04,
+          "units": "normalized"
+        },
+        "scale": "micro",
+        "affects": "form",
+        "mapsTo": {
+          "type": "localFeature",
+          "ref": "speaker.slot-groove"
+        },
+        "evidenceRef": "di-zones/zone-r0c1.png",
+        "confidence": 0.65
+      },
+      {
+        "id": "d-camera",
+        "kind": "gloss",
+        "description": "Front camera: a small dark glossy dot right of the speaker slot.",
+        "region": {
+          "x": 0.66,
+          "y": 0.12,
+          "width": 0.04,
+          "height": 0.04,
+          "units": "normalized"
+        },
+        "scale": "micro",
+        "affects": "roughness",
+        "mapsTo": {
+          "type": "materialOverride",
+          "ref": "lens-glass.hotspot"
+        },
+        "evidenceRef": "di-zones/zone-r0c2.png",
+        "confidence": 0.6
+      },
+      {
+        "id": "d-screen-recess",
+        "kind": "seam",
+        "description": "Screen panel sunk slightly below the bezel lip, a thin dark seam at its edge.",
+        "region": {
+          "x": 0.15,
+          "y": 0.1,
+          "width": 0.7,
+          "height": 0.82,
+          "units": "normalized"
+        },
+        "scale": "meso",
+        "affects": "form",
+        "mapsTo": {
+          "type": "localFeature",
+          "ref": "screen.recess-seam"
+        },
+        "evidenceRef": "di-zones/zone-r1c1.png",
+        "confidence": 0.7
+      },
+      {
+        "id": "d-side-band",
+        "kind": "bevel",
+        "description": "Near flank shows as a narrow band about 0.06 x width, darker than the bezel face.",
+        "region": {
+          "x": 0.8,
+          "y": 0.15,
+          "width": 0.1,
+          "height": 0.75,
+          "units": "normalized"
+        },
+        "scale": "meso",
+        "affects": "form",
+        "mapsTo": {
+          "type": "localFeature",
+          "ref": "shell.side-band"
+        },
+        "evidenceRef": "di-zones/zone-r1c2.png",
+        "confidence": 0.6
+      },
+      {
+        "id": "d-screen-field",
+        "kind": "decal",
+        "description": "Warm-white matte screen field holding the app UI (content, replaced by a screenshot texture at runtime).",
+        "region": {
+          "x": 0.15,
+          "y": 0.1,
+          "width": 0.7,
+          "height": 0.82,
+          "units": "normalized"
+        },
+        "scale": "macro",
+        "affects": "albedo",
+        "mapsTo": {
+          "type": "materialOverride",
+          "ref": "screen.content-decal"
+        },
+        "evidenceRef": "di-zones/zone-r1c1.png",
+        "confidence": 0.75
+      },
+      {
+        "id": "d-satin-shell",
+        "kind": "gloss",
+        "description": "Satin response on the shell: broad soft highlight, no mirror reflection.",
+        "region": {
+          "x": 0.1,
+          "y": 0.05,
+          "width": 0.8,
+          "height": 0.4,
+          "units": "normalized"
+        },
+        "scale": "macro",
+        "affects": "roughness",
+        "mapsTo": {
+          "type": "materialOverride",
+          "ref": "shell-satin.broad-highlight"
+        },
+        "evidenceRef": "di-zones/zone-r0c0.png",
+        "confidence": 0.7
+      }
+    ]
+  },
+  "authoringInstruction": "Open each zone crop under zonesDir and replace every detail stub's kind, description, scale, affects, mapsTo, and confidence with what is actually observed. Add more detail entries per zone if a single zone contains multiple distinct marks; do not leave stubs unfilled or unlinked (mapsTo must reference a real component.localFeatures or material.localOverrides entry)."
+}

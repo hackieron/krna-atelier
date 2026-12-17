@@ -1,0 +1,3056 @@
+{
+  "targetName": "Notched smartphone",
+  "targetId": "notched-smartphone",
+  "schemaVersion": "2.1",
+  "terminologyProfile": {
+    "domain": "real-time procedural Three.js asset",
+    "geometryTerms": [
+      "silhouette",
+      "topology",
+      "primitive",
+      "bevel",
+      "chamfer",
+      "taper",
+      "bend",
+      "boolean cut",
+      "edge loop",
+      "surface normal",
+      "displacement"
+    ],
+    "materialTerms": [
+      "albedo",
+      "baseColor",
+      "roughness",
+      "metalness",
+      "normal map",
+      "bump map",
+      "ambient occlusion",
+      "cavity dirt",
+      "edge wear",
+      "clearcoat"
+    ],
+    "lightingTerms": [
+      "key light",
+      "fill light",
+      "rim light",
+      "HDRI/environment reflection",
+      "contact shadow"
+    ],
+    "descriptionRule": "Use measurable 3D graphics terms. Avoid vague words unless they are paired with concrete geometry/material/shader parameters."
+  },
+  "sourceImage": "reference.png",
+  "referenceCamera": {
+    "solved": false,
+    "fovDegrees": 40.0,
+    "aspect": 1.0,
+    "orientation": {
+      "yaw": 0.0,
+      "pitch": 0.0,
+      "roll": 0.0
+    },
+    "positionHint": [
+      0.0,
+      0.0,
+      3.0
+    ],
+    "note": "For likeness work, solve the reference camera (forge/stage1_intake/solve_camera_pose.py) so the review render aligns with the photo and the reference can be projected. Confirm by overlay review."
+  },
+  "suitability": "conditional",
+  "scores": {
+    "object_isolation": 2,
+    "silhouette_readability": 3,
+    "depth_inference": 1,
+    "primitive_decomposition": 3,
+    "material_procedurality": 2,
+    "occlusion_risk": 1,
+    "interaction_fit": 2
+  },
+  "preSpecAssessment": {
+    "objectClass": {
+      "primaryType": "smartphone handset (notched slab phone)",
+      "primaryDomain": "object",
+      "formLanguage": [
+        "hard-surface",
+        "geometric"
+      ],
+      "structureKind": [
+        "layered shell",
+        "compound object"
+      ],
+      "motionPotential": [
+        "whole-object transform"
+      ],
+      "materialFamilies": [
+        "plastic",
+        "glass-like"
+      ],
+      "notes": "Clay-style render of a notched phone: a charcoal satin shell around a recessed warm-white screen. The on-screen UI is app content, replaced at runtime by a screenshot texture."
+    },
+    "complexity": {
+      "tier": "moderate",
+      "scores": {
+        "silhouetteComplexity": 1,
+        "componentCount": 2,
+        "hierarchyDepth": 1,
+        "repetitionDensity": 0,
+        "materialLayerCount": 2,
+        "localDetailDensity": 1,
+        "occlusionRisk": 1,
+        "actionReadinessNeed": 1
+      },
+      "estimatedCounts": {
+        "macroComponents": 2,
+        "mesoComponents": 3,
+        "microFeatureGroups": 2,
+        "materialLayers": 3,
+        "repetitionSystems": 0
+      },
+      "reasoning": [
+        "Two macro parts (shell, screen) and three meso parts (notch housing, speaker slot, camera lens) on one bilateral slab.",
+        "Identity lives in the corner radius, the thin uniform bezel and the notch silhouette, not in surface wear.",
+        "No repeated systems: one speaker slot and one camera dot."
+      ]
+    },
+    "specDepthDecision": {
+      "requiredDepth": "moderate",
+      "minimumComponentLevels": [
+        "macro",
+        "meso"
+      ],
+      "needsRepetitionSystems": false,
+      "needsMaterialLocalOverrides": true,
+      "needsMultipleReviewViews": true,
+      "needsActionReadyHierarchy": true,
+      "rationale": "A moderate compound slab: macro shell + screen, meso notch parts; local overrides carry the bezel's satin highlight and the screen's matte field."
+    },
+    "unknownsToResolveBeforeImplementation": [],
+    "detailInventory": {
+      "scanMethod": "grid-3x3",
+      "targetMinDetails": 9,
+      "note": "Enumerate every identity-defining small detail before authoring the spec. Each detail must map to a component.localFeatures entry or material.localOverrides entry, never prose only. Use forge/stage1_intake/build_detail_inventory.py to scan zones.",
+      "details": [
+        {
+          "id": "d-corner-radius",
+          "kind": "bevel",
+          "description": "Large constant corner radius on the shell, 0.17 x width, on all four corners.",
+          "region": {
+            "x": 0.12,
+            "y": 0.05,
+            "width": 0.76,
+            "height": 0.9,
+            "units": "normalized"
+          },
+          "scale": "macro",
+          "affects": "silhouette",
+          "mapsTo": {
+            "type": "localFeature",
+            "ref": "corner-radius"
+          },
+          "evidenceRef": "di-zones/zone-r0c1.png",
+          "confidence": 0.85,
+          "realization": "unreported"
+        },
+        {
+          "id": "d-bezel-band",
+          "kind": "bevel",
+          "description": "Uniform charcoal bezel ring, 0.045 x width, with a soft bright rim highlight along the upper-left edge (a rounded lip).",
+          "region": {
+            "x": 0.1,
+            "y": 0.05,
+            "width": 0.8,
+            "height": 0.9,
+            "units": "normalized"
+          },
+          "scale": "meso",
+          "affects": "form+roughness",
+          "mapsTo": {
+            "type": "localFeature",
+            "ref": "bezel-lip"
+          },
+          "evidenceRef": "di-zones/zone-r1c0.png",
+          "confidence": 0.8,
+          "realization": "unreported"
+        },
+        {
+          "id": "d-notch",
+          "kind": "seam",
+          "description": "Notch housing hanging from the top bezel, 0.42 x screen width, 0.07 x screen height, rounded lower corners.",
+          "region": {
+            "x": 0.42,
+            "y": 0.08,
+            "width": 0.3,
+            "height": 0.12,
+            "units": "normalized"
+          },
+          "scale": "meso",
+          "affects": "silhouette",
+          "mapsTo": {
+            "type": "localFeature",
+            "ref": "housing"
+          },
+          "evidenceRef": "di-zones/zone-r0c1.png",
+          "confidence": 0.8,
+          "realization": "unreported"
+        },
+        {
+          "id": "d-speaker",
+          "kind": "linework",
+          "description": "Speaker slot: a short dark capsule groove centred in the notch.",
+          "region": {
+            "x": 0.55,
+            "y": 0.12,
+            "width": 0.1,
+            "height": 0.04,
+            "units": "normalized"
+          },
+          "scale": "micro",
+          "affects": "form",
+          "mapsTo": {
+            "type": "localFeature",
+            "ref": "slot-groove"
+          },
+          "evidenceRef": "di-zones/zone-r0c1.png",
+          "confidence": 0.65,
+          "realization": "unreported"
+        },
+        {
+          "id": "d-camera",
+          "kind": "gloss",
+          "description": "Front camera: a small dark glossy dot right of the speaker slot.",
+          "region": {
+            "x": 0.66,
+            "y": 0.12,
+            "width": 0.04,
+            "height": 0.04,
+            "units": "normalized"
+          },
+          "scale": "micro",
+          "affects": "roughness",
+          "mapsTo": {
+            "type": "materialOverride",
+            "ref": "hotspot"
+          },
+          "evidenceRef": "di-zones/zone-r0c2.png",
+          "confidence": 0.6,
+          "realization": "unreported"
+        },
+        {
+          "id": "d-screen-recess",
+          "kind": "seam",
+          "description": "Screen panel sunk slightly below the bezel lip, a thin dark seam at its edge.",
+          "region": {
+            "x": 0.15,
+            "y": 0.1,
+            "width": 0.7,
+            "height": 0.82,
+            "units": "normalized"
+          },
+          "scale": "meso",
+          "affects": "form",
+          "mapsTo": {
+            "type": "localFeature",
+            "ref": "recess-seam"
+          },
+          "evidenceRef": "di-zones/zone-r1c1.png",
+          "confidence": 0.7,
+          "realization": "unreported"
+        },
+        {
+          "id": "d-side-band",
+          "kind": "bevel",
+          "description": "Near flank shows as a narrow band about 0.06 x width, darker than the bezel face.",
+          "region": {
+            "x": 0.8,
+            "y": 0.15,
+            "width": 0.1,
+            "height": 0.75,
+            "units": "normalized"
+          },
+          "scale": "meso",
+          "affects": "form",
+          "mapsTo": {
+            "type": "localFeature",
+            "ref": "side-band"
+          },
+          "evidenceRef": "di-zones/zone-r1c2.png",
+          "confidence": 0.6,
+          "realization": "unreported"
+        },
+        {
+          "id": "d-screen-field",
+          "kind": "decal",
+          "description": "Warm-white matte screen field holding the app UI (content, replaced by a screenshot texture at runtime).",
+          "region": {
+            "x": 0.15,
+            "y": 0.1,
+            "width": 0.7,
+            "height": 0.82,
+            "units": "normalized"
+          },
+          "scale": "macro",
+          "affects": "albedo",
+          "mapsTo": {
+            "type": "materialOverride",
+            "ref": "content-decal"
+          },
+          "evidenceRef": "di-zones/zone-r1c1.png",
+          "confidence": 0.75,
+          "realization": "unreported"
+        },
+        {
+          "id": "d-satin-shell",
+          "kind": "gloss",
+          "description": "Satin response on the shell: broad soft highlight, no mirror reflection.",
+          "region": {
+            "x": 0.1,
+            "y": 0.05,
+            "width": 0.8,
+            "height": 0.4,
+            "units": "normalized"
+          },
+          "scale": "macro",
+          "affects": "roughness",
+          "mapsTo": {
+            "type": "materialOverride",
+            "ref": "broad-highlight"
+          },
+          "evidenceRef": "di-zones/zone-r0c0.png",
+          "confidence": 0.7,
+          "realization": "unreported"
+        }
+      ]
+    },
+    "anatomy": {
+      "applies": false,
+      "styleHeads": 0.0,
+      "proportions": {
+        "headUnit": 0.0,
+        "torso": 0.0,
+        "legs": 0.0,
+        "shoulderWidth": 0.0,
+        "hipWidth": 0.0
+      },
+      "pose": {
+        "type": "unassessed",
+        "jointAngles": {}
+      },
+      "faceLandmarks": {
+        "eyeLine": 0.0,
+        "eyeSpacing": 0.0,
+        "noseBase": 0.0,
+        "mouthLine": 0.0,
+        "hairline": 0.0
+      },
+      "features": [],
+      "confidence": 0.0,
+      "note": "Only meaningful when objectClass.primaryDomain is character or hybrid. Set applies=true and fill from forge/stage1_intake/extract_landmarks.py. See grimoire/character/reconstruction.md and grimoire/character/likeness_maximization.md."
+    },
+    "sourceImage": "reference.png"
+  },
+  "qualityContract": {
+    "qualityBar": "moderate",
+    "definitionOfDone": [
+      "From the front three-quarter view the model reads as the reference phone: rounded-rectangle slab at height/width 2.05, corner radius 0.17 x width, a thin uniform bezel and a centred notch with a speaker slot and a camera dot.",
+      "The screen is a separate recessed panel whose material accepts an app screenshot texture without stretching (UVs 0..1 across the visible screen).",
+      "The shell reads as satin charcoal with a soft rim highlight, the screen as a matte warm-white field."
+    ],
+    "minimumSpecDepth": {
+      "macroComponents": 2,
+      "mesoComponents": 3,
+      "microFeatureGroups": 2,
+      "materialLayers": 2,
+      "repetitionSystems": 0,
+      "reviewViewpoints": 3
+    },
+    "featureGroups": [
+      {
+        "id": "overall-silhouette",
+        "name": "Overall silhouette and proportions",
+        "required": true,
+        "qualityCriteria": [
+          "Bounding shape, dominant curves, negative spaces, and scale relationships are explicitly described."
+        ],
+        "evidenceRefs": [
+          "full-object"
+        ],
+        "failureModes": [
+          "model reads as a generic placeholder instead of the reference object",
+          "major proportions are guessed without evidence"
+        ]
+      },
+      {
+        "id": "primary-structure",
+        "name": "Primary structure and hierarchy",
+        "required": true,
+        "qualityCriteria": [
+          "Major parts, joints, seams, contact points, and parent-child relationships are named before code generation."
+        ],
+        "evidenceRefs": [
+          "full-object"
+        ],
+        "failureModes": [
+          "large visible parts are merged into one mesh",
+          "component hierarchy is too shallow for the observed complexity"
+        ]
+      },
+      {
+        "id": "attachment-joint-correctness",
+        "name": "Attachment and joint correctness",
+        "required": true,
+        "qualityCriteria": [
+          "Every visible child appendage, branch, limb, handle, connector, tube, cable, horn, wing, leg, or hinged part has an attachment contract with parent socket, localStart/localEnd, contact type, embed/overlap, and gap tolerance."
+        ],
+        "evidenceRefs": [
+          "full-object"
+        ],
+        "failureModes": [
+          "child part root floats away from the parent",
+          "branch/limb/tube is centered in space instead of pivoting from its root",
+          "parent-child transform mixes world and local coordinates"
+        ]
+      },
+      {
+        "id": "surface-material-response",
+        "name": "Surface material response",
+        "required": true,
+        "qualityCriteria": [
+          "Albedo zones, roughness, normal/bump/displacement intent, cavity dirt, edge wear, and local overrides are specified where visible.",
+          "Important materials define independent albedo, roughness, height/normal, and AO responses instead of reusing one texture for unrelated PBR channels.",
+          "Surface response is decomposed into macro, meso, and micro frequency bands with scale and amplitude tied to object scale."
+        ],
+        "evidenceRefs": [
+          "full-object"
+        ],
+        "failureModes": [
+          "surface looks like flat plastic",
+          "local material variation is missing or not tied to image evidence"
+        ]
+      },
+      {
+        "id": "reference-lookdev",
+        "name": "Reference color, material, and lighting response",
+        "required": true,
+        "qualityCriteria": [
+          "Material-pass names the reference-derived albedo palette, roughness variation, tactile normal/bump/displacement response, and local masks.",
+          "When a source image is available, run reference PBR extraction and require confidence >= 0.7 before treating maps as implementation-ready.",
+          "Lighting-pass names key/fill/rim or environment light, exposure, tone mapping, background, and contact shadow behavior.",
+          "Neutral, grazing-angle, and reference-matched renders prove that surface relief survives relighting and is not painted into albedo."
+        ],
+        "evidenceRefs": [
+          "full-object"
+        ],
+        "failureModes": [
+          "model has acceptable shape but reads as flat shaded or plastic",
+          "colors are a generic average instead of reference-observed local color zones",
+          "lighting is evenly ambient and cannot reproduce the source value range"
+        ]
+      }
+    ],
+    "visualDeltaChecks": [
+      "silhouette and negative-space delta",
+      "component hierarchy depth delta",
+      "repetition density and distribution delta",
+      "material albedo/roughness/normal response delta",
+      "local feature placement and scale delta"
+    ],
+    "antiShallowSpecRules": [
+      "Do not proceed to code if qualityContract.qualityBar is unassessed.",
+      "Do not proceed to code if the spec only contains a root component for a moderate or complex object.",
+      "Do not proceed to code if required featureGroups are not represented by componentTree, materials, or repetitionSystems.",
+      "Do not proceed to code if visible local features are described only in prose and not attached to components/materials/evidenceRefs.",
+      "Do not proceed past structural-pass if attached child parts lack attachment.parentSocket, localStart, localEnd, embedDepth/overlap, and gapTolerance.",
+      "Do not pass material look-dev when albedo is reused as roughness, height, normal, or AO.",
+      "Do not pass material look-dev without macro, meso, and micro surface frequency bands for close-up materials.",
+      "Do not pass reference-fidelity material look-dev from a source image without usable referencePbr maps or an explicit documented limitation.",
+      "Do not patch a spec with extracted PBR maps when extraction confidence is below the target threshold unless the user explicitly accepts lower fidelity.",
+      "Do not place adjacent separate-geometry parts below 0.02 world-unit seam overlap (source: grimoire/build/geometry_patterns.md).",
+      "Do not satisfy raised or recessed relief, fasteners, or grip structure with a map alone when the feature affects form; use geometry or displacement (source: grimoire/build/geometry_patterns.md).",
+      "Adjacent components must overlap by at least 0.02 world units at shared seams (source: grimoire/build/geometry_patterns.md).",
+      "Raised or recessed relief and fasteners must be geometry, instanced micro-parts, or displacement; a map alone is an approximation (source: grimoire/build/geometry_patterns.md)."
+    ],
+    "mustNotDo": [
+      "Do not proceed to code if qualityContract.qualityBar is unassessed.",
+      "Do not proceed to code if the spec only contains a root component for a moderate or complex object.",
+      "Do not proceed to code if required featureGroups are not represented by componentTree, materials, or repetitionSystems.",
+      "Do not proceed to code if visible local features are described only in prose and not attached to components/materials/evidenceRefs.",
+      "Do not proceed past structural-pass if attached child parts lack attachment.parentSocket, localStart, localEnd, embedDepth/overlap, and gapTolerance.",
+      "Do not pass material look-dev when albedo is reused as roughness, height, normal, or AO.",
+      "Do not pass material look-dev without macro, meso, and micro surface frequency bands for close-up materials.",
+      "Do not pass reference-fidelity material look-dev from a source image without usable referencePbr maps or an explicit documented limitation.",
+      "Do not patch a spec with extracted PBR maps when extraction confidence is below the target threshold unless the user explicitly accepts lower fidelity.",
+      "Do not place adjacent separate-geometry parts below 0.02 world-unit seam overlap (source: grimoire/build/geometry_patterns.md).",
+      "Do not satisfy raised or recessed relief, fasteners, or grip structure with a map alone when the feature affects form; use geometry or displacement (source: grimoire/build/geometry_patterns.md).",
+      "Adjacent components must overlap by at least 0.02 world units at shared seams (source: grimoire/build/geometry_patterns.md).",
+      "Raised or recessed relief and fasteners must be geometry, instanced micro-parts, or displacement; a map alone is an approximation (source: grimoire/build/geometry_patterns.md)."
+    ]
+  },
+  "qualityTargets": {
+    "targetFidelity": 0.7,
+    "mustMatch": [
+      "macro silhouette and proportions",
+      "primary material albedo/roughness response",
+      "reference-derived PBR material response at or above 0.7 confidence when source pixels are usable",
+      "most recognizable local features"
+    ],
+    "niceToHave": [
+      "micro scratches, stains, chips, and dirt masks",
+      "secondary lighting match"
+    ],
+    "fpsTarget": 60,
+    "reviewViewpoints": [
+      "front",
+      "three-quarter",
+      "side",
+      "thickness-axis",
+      "long-axis"
+    ]
+  },
+  "selfCorrectLoop": {
+    "enabled": true,
+    "visualAcceptance": {
+      "reviewer": "ai-vision",
+      "threshold": 0.7,
+      "comparisonArtifactRequired": true,
+      "layerScoresRequired": true,
+      "codePixelDiffIsAcceptanceAuthority": false,
+      "scoringRule": "AI vision must inspect a side-by-side reference/render sheet and score the current pass from 0 to 1. Pixel-diff code may assist diagnostics but cannot approve a pass.",
+      "requiredLayerScores": [
+        "silhouetteProportion",
+        "componentStructure",
+        "formDetail",
+        "materialSurface",
+        "lightingCamera"
+      ],
+      "featureReviewPolicy": {
+        "enabled": true,
+        "reviewUnit": "semantic-subsystem",
+        "maxCriticalFeaturesPerPass": 5,
+        "maxImportantFeaturesPerPass": 3,
+        "criticalDefaultThreshold": 0.8,
+        "importantAverageThreshold": 0.65,
+        "adaptiveEscalation": true,
+        "singleImagePairOnly": true,
+        "selectionRule": "Choose only the most visually salient, identity-defining, user-prioritized, or high-risk semantic systems. Group repeated parts instead of reviewing every mesh. AI vision scores every selected feature from the same full reference/render pair."
+      }
+    },
+    "reviewAfterPasses": [
+      "blockout",
+      "structural-pass",
+      "form-refinement",
+      "material-pass",
+      "surface-pass",
+      "lighting-pass",
+      "interaction-pass",
+      "optimization-pass"
+    ],
+    "allowedActions": [
+      "continue",
+      "refine-spec",
+      "refine-code",
+      "request-input",
+      "stop"
+    ],
+    "specRefineTriggers": [
+      "missing component",
+      "wrong primitive family",
+      "wrong proportions",
+      "material layer under-specified",
+      "local feature not traceable to viewEvidence",
+      "reference ambiguity discovered during implementation"
+    ],
+    "codeRefineTriggers": [
+      "spec is adequate but generated geometry/material does not match",
+      "browser render differs from reference",
+      "performance budget exceeded",
+      "lighting hides geometry or material response"
+    ],
+    "stopCriteria": [
+      "target fidelity reached or user accepts current approximation",
+      "remaining gaps require new reference images or manual art"
+    ],
+    "screenshotPolicy": {
+      "requiredForPasses": [
+        "blockout",
+        "structural-pass",
+        "form-refinement",
+        "material-pass",
+        "surface-pass",
+        "lighting-pass",
+        "interaction-pass"
+      ],
+      "preferredCapture": "in-app-browser-screenshot",
+      "fallbackCapture": "user-supplied-screenshot-path",
+      "minimumEvidence": "Each visual pass needs a reference image, rendered screenshot, side-by-side comparison sheet, AI vision score, layer scores, and critique before choosing continue.",
+      "reviewPairRule": "Compare the same camera/viewpoint whenever possible; do not judge a front reference against a random render angle.",
+      "acceptanceAuthority": "AI vision review of the comparison sheet. Code-generated pixel similarity is not sufficient evidence."
+    }
+  },
+  "featureReviewTargets": [
+    {
+      "id": "overall-silhouette",
+      "name": "Rounded-slab silhouette: height/width 2.05, corner radius 0.17 x width",
+      "tier": "critical",
+      "passIds": [
+        "blockout"
+      ],
+      "minimumScore": 0.8,
+      "mustPass": true,
+      "componentRefs": [
+        "shell"
+      ],
+      "evidenceRefs": [
+        "full-object"
+      ]
+    },
+    {
+      "id": "bezel-and-screen",
+      "name": "Thin uniform bezel around a recessed screen panel",
+      "tier": "critical",
+      "passIds": [
+        "structural-pass",
+        "form-refinement"
+      ],
+      "minimumScore": 0.8,
+      "mustPass": true,
+      "componentRefs": [
+        "shell",
+        "screen"
+      ],
+      "evidenceRefs": [
+        "full-object"
+      ]
+    },
+    {
+      "id": "notch-system",
+      "name": "Notch housing with speaker slot and camera dot",
+      "tier": "critical",
+      "passIds": [
+        "structural-pass",
+        "form-refinement"
+      ],
+      "minimumScore": 0.75,
+      "mustPass": true,
+      "componentRefs": [
+        "notch",
+        "speaker",
+        "lens"
+      ],
+      "evidenceRefs": [
+        "full-object"
+      ]
+    },
+    {
+      "id": "reference-material-system",
+      "name": "Satin charcoal shell and matte warm-white screen",
+      "tier": "critical",
+      "passIds": [
+        "material-pass",
+        "surface-pass"
+      ],
+      "minimumScore": 0.75,
+      "mustPass": true,
+      "componentRefs": [
+        "shell",
+        "screen"
+      ],
+      "evidenceRefs": [
+        "full-object"
+      ]
+    }
+  ],
+  "sculptPipeline": {
+    "passGateMode": "locked-sequential",
+    "passOrder": [
+      "blockout",
+      "structural-pass",
+      "form-refinement",
+      "material-pass",
+      "surface-pass",
+      "lighting-pass",
+      "interaction-pass",
+      "optimization-pass"
+    ],
+    "currentPass": "blockout",
+    "completedPasses": [],
+    "lastCompletedPass": "",
+    "blockedReason": "",
+    "nextRequiredEvidence": [
+      "Silhouette reads correctly without materials.",
+      "Quality contract has named all required macro feature groups before code generation.",
+      "AI vision comparison score meets selfCorrectLoop.visualAcceptance.threshold.",
+      "browser render screenshot from your agent's browser/screenshot tool",
+      "side-by-side reference/render comparison sheet for AI vision review",
+      "banded interior difference vs the reference baseline (forge/stage4_review/interior_difference.py --from/--to per region)",
+      "AI vision score at or above the visual acceptance threshold",
+      "all critical semantic feature scores from the shared image pair at or above their thresholds",
+      "self-correction review appended with action=continue before the next pass"
+    ]
+  },
+  "lookDevTargets": {
+    "qualityPriority": "reference-fidelity",
+    "materialPass": {
+      "albedoPaletteRequired": true,
+      "roughnessVariationRequired": true,
+      "normalOrBumpRequired": true,
+      "localOverridesRequired": true,
+      "minimumTextureResolution": 1024,
+      "preferredTextureResolution": 2048,
+      "independentMapChannels": [
+        "albedo",
+        "roughness",
+        "height",
+        "normal",
+        "ambient-occlusion"
+      ],
+      "requiredSurfaceFrequencyBands": [
+        "macro",
+        "meso",
+        "micro"
+      ],
+      "geometryReliefRequiredWhenSilhouetteAffected": true,
+      "referencePbrExtraction": {
+        "requiredWhenSourceImagePresent": true,
+        "targetThreshold": 0.7,
+        "stopOnLowConfidence": true,
+        "script": "forge/stage1_intake/extract_pbr_evidence.py",
+        "acceptedLimitation": "single-image extraction is reference-derived inference, not exact photogrammetry"
+      },
+      "mustAvoid": [
+        "single flat albedo per material",
+        "uniform roughness",
+        "albedo texture reused as roughness/height/normal/AO",
+        "single-frequency random noise",
+        "plastic-looking smooth bark, stone, cloth, foliage, or aged material",
+        "local color/detail described only in prose without material masks",
+        "claiming exact PBR recovery when confidence is below the target threshold"
+      ]
+    },
+    "lightingPass": {
+      "requiredTerms": [
+        "key light",
+        "fill light",
+        "rim or environment light",
+        "exposure",
+        "tone mapping",
+        "background",
+        "contact shadow"
+      ],
+      "mustAvoid": [
+        "ambient-only lighting",
+        "flat value range",
+        "missing contact shadow",
+        "reference lighting copied without separating material readability"
+      ]
+    },
+    "screenshotReview": [
+      "Compare albedo palette and local color zones.",
+      "Compare roughness/normal/bump response under light.",
+      "Compare cavity dirt, edge wear, stains, moss, scratches, or other local masks.",
+      "Compare key/fill/rim structure, exposure, tone mapping, background, and contact shadows.",
+      "Capture a neutral-light render to verify material readability without reference lighting.",
+      "Capture a grazing-light close-up to expose flat normals, uniform roughness, tiling, and plastic highlights.",
+      "Capture a reference-matched render from the same camera framing as the source."
+    ]
+  },
+  "actionReadiness": {
+    "contract": "Every macro/meso component should be generated as a stable named Object3D pivot node with a mesh child, action metadata, optional sockets, collider proxy, and destruction metadata.",
+    "defaultRigType": "action-ready-static-rig",
+    "rootMotionNode": "root",
+    "requiredComponentFields": [
+      "id",
+      "parent",
+      "transform",
+      "attachment for child appendages, connectors, limbs, tubes, handles, legs, horns, wings, branches, or cables",
+      "actionProfile.animationRole",
+      "actionProfile.pivot",
+      "actionProfile.collider",
+      "actionProfile.destruction"
+    ],
+    "transformChannels": [
+      "translate",
+      "rotate",
+      "scale",
+      "bend",
+      "twist",
+      "detach",
+      "visibility",
+      "material-state"
+    ],
+    "authoringRules": [
+      "Do not collapse independently movable parts into one mesh.",
+      "Put transforms on component pivot groups, not only on raw meshes.",
+      "For attached child parts, put the pivot at the semantic root/socket and build visible geometry from localStart to localEnd.",
+      "Represent hinge, socket, detachable, and breakable intent even when no animation is implemented yet.",
+      "Use simplified collider proxies for runtime physics instead of visual mesh colliders by default."
+    ],
+    "destructionPolicy": {
+      "defaultBreakable": false,
+      "fractureGroupNaming": "Use stable semantic names such as body-shell, left-hinge, glass-panel, branch-segment.",
+      "debrisStrategy": "Prefer detachable component groups and a small number of procedural fragments over random mesh explosion."
+    }
+  },
+  "assumptions": [
+    "Back face plain (hidden).",
+    "No side buttons on the visible flank.",
+    "Resolved: Back face and its camera module are hidden: the back is built plain (flagged speculative).",
+    "Resolved: Cover glass: none visible in the clay render; a thin clearcoat stands in on the screen (inference).",
+    "Resolved: Exact thickness undetermined: estimated at 0.085 x width from the visible near-flank band.",
+    "Resolved: Side buttons on the far flank are hidden: not modelled.",
+    "Thickness 0.085 x width (estimated)."
+  ],
+  "coordinateFrame": {
+    "front": "+Z (screen side)",
+    "up": "+Y (notch end)",
+    "scaleReference": "body width = 1.0 unit"
+  },
+  "silhouette": {
+    "boundingShape": "thin rounded rectangle slab",
+    "aspectRatios": [
+      {
+        "name": "height/width",
+        "value": 2.05
+      },
+      {
+        "name": "thickness/width",
+        "value": 0.085
+      },
+      {
+        "name": "cornerRadius/width",
+        "value": 0.17
+      }
+    ],
+    "symmetry": "bilateral about the vertical axis (front face)",
+    "dominantCurves": [
+      "four equal corner arcs"
+    ],
+    "negativeSpaces": [],
+    "landmarks": [
+      "notch at top centre",
+      "speaker slot",
+      "camera dot"
+    ]
+  },
+  "viewEvidence": [
+    {
+      "id": "full-object",
+      "view": "primary",
+      "imageRegion": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 1.0,
+        "height": 1.0,
+        "units": "normalized"
+      },
+      "observations": [
+        "rolled ~13 deg clockwise",
+        "near flank visible on the right",
+        "notch centred at top"
+      ],
+      "confidence": 0.5
+    }
+  ],
+  "componentTree": [
+    {
+      "id": "shell",
+      "name": "Body shell (bezel ring and flanks)",
+      "level": "macro",
+      "role": "body",
+      "importance": 1.0,
+      "confidence": 0.8,
+      "primitive": "extrude",
+      "topologyClass": "assembled-solid",
+      "topologyRationale": "A hard-surface slab: a rounded-rectangle profile extruded to the phone's thickness; the screen and notch are separate solids seated in it.",
+      "geometryDescriptor": {
+        "topologyIntent": "rounded-rectangle profile extruded along +Z",
+        "profile2D": {
+          "points": [
+            [
+              0.5,
+              0.855
+            ],
+            [
+              0.49791,
+              0.88159
+            ],
+            [
+              0.49168,
+              0.90753
+            ],
+            [
+              0.48147,
+              0.93218
+            ],
+            [
+              0.46753,
+              0.95492
+            ],
+            [
+              0.45021,
+              0.97521
+            ],
+            [
+              0.42992,
+              0.99253
+            ],
+            [
+              0.40718,
+              1.00647
+            ],
+            [
+              0.38253,
+              1.01668
+            ],
+            [
+              0.35659,
+              1.02291
+            ],
+            [
+              0.33,
+              1.025
+            ],
+            [
+              -0.33,
+              1.025
+            ],
+            [
+              -0.35659,
+              1.02291
+            ],
+            [
+              -0.38253,
+              1.01668
+            ],
+            [
+              -0.40718,
+              1.00647
+            ],
+            [
+              -0.42992,
+              0.99253
+            ],
+            [
+              -0.45021,
+              0.97521
+            ],
+            [
+              -0.46753,
+              0.95492
+            ],
+            [
+              -0.48147,
+              0.93218
+            ],
+            [
+              -0.49168,
+              0.90753
+            ],
+            [
+              -0.49791,
+              0.88159
+            ],
+            [
+              -0.5,
+              0.855
+            ],
+            [
+              -0.5,
+              -0.855
+            ],
+            [
+              -0.49791,
+              -0.88159
+            ],
+            [
+              -0.49168,
+              -0.90753
+            ],
+            [
+              -0.48147,
+              -0.93218
+            ],
+            [
+              -0.46753,
+              -0.95492
+            ],
+            [
+              -0.45021,
+              -0.97521
+            ],
+            [
+              -0.42992,
+              -0.99253
+            ],
+            [
+              -0.40718,
+              -1.00647
+            ],
+            [
+              -0.38253,
+              -1.01668
+            ],
+            [
+              -0.35659,
+              -1.02291
+            ],
+            [
+              -0.33,
+              -1.025
+            ],
+            [
+              0.33,
+              -1.025
+            ],
+            [
+              0.35659,
+              -1.02291
+            ],
+            [
+              0.38253,
+              -1.01668
+            ],
+            [
+              0.40718,
+              -1.00647
+            ],
+            [
+              0.42992,
+              -0.99253
+            ],
+            [
+              0.45021,
+              -0.97521
+            ],
+            [
+              0.46753,
+              -0.95492
+            ],
+            [
+              0.48147,
+              -0.93218
+            ],
+            [
+              0.49168,
+              -0.90753
+            ],
+            [
+              0.49791,
+              -0.88159
+            ],
+            [
+              0.5,
+              -0.855
+            ]
+          ],
+          "depth": 0.085
+        },
+        "edgeTreatment": {
+          "type": "chamfer",
+          "bevelRadius": 0.02,
+          "segments": 3
+        },
+        "deformationStack": [],
+        "uvStrategy": "generated procedural coordinates",
+        "normalStrategy": "vertex normals from generated geometry"
+      },
+      "parent": null,
+      "attachment": null,
+      "dimensions": {
+        "width": 1.0,
+        "height": 2.05,
+        "depth": 0.085,
+        "units": "relative",
+        "confidence": 0.7
+      },
+      "transform": {
+        "position": [
+          0,
+          0,
+          -0.0425
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "actionProfile": {
+        "animationRole": "root",
+        "pivot": {
+          "mode": "center",
+          "localPosition": [
+            0,
+            0,
+            0
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "confidence": 0.8
+        },
+        "transformChannels": {
+          "translate": true,
+          "rotate": true,
+          "scale": true,
+          "bend": false,
+          "twist": false,
+          "detach": false,
+          "visibility": true,
+          "materialState": true
+        },
+        "sockets": [],
+        "collider": {
+          "type": "box",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1.0,
+            2.05,
+            0.085
+          ],
+          "isTrigger": false,
+          "notes": "Simplified proxy."
+        },
+        "constraints": [],
+        "destruction": {
+          "breakable": false,
+          "fractureGroup": "body-shell",
+          "seamRefs": [],
+          "detachableFragments": [],
+          "breakImpulse": 0.0,
+          "debrisMaterial": "shell-satin"
+        }
+      },
+      "material": "shell-satin",
+      "materialLayers": [
+        "shell-satin"
+      ],
+      "deformations": [],
+      "joints": [],
+      "seams": [],
+      "localFeatures": [
+        {
+          "id": "corner-radius",
+          "kind": "bevel",
+          "description": "Constant corner radius 0.17 x width on all four corners (profile2D).",
+          "evidenceRefs": [
+            "full-object"
+          ]
+        },
+        {
+          "id": "bezel-lip",
+          "kind": "bevel",
+          "description": "Rounded front lip: chamfer radius 0.02, 3 segments, catching the rim highlight.",
+          "evidenceRefs": [
+            "full-object"
+          ]
+        },
+        {
+          "id": "side-band",
+          "kind": "bevel",
+          "description": "Flank band 0.085 deep, visible on the near side.",
+          "evidenceRefs": [
+            "full-object"
+          ]
+        }
+      ],
+      "surfaceDetail": {
+        "macroRoughness": 0.5,
+        "microRoughness": 0.08,
+        "bumpAmplitude": 0.0,
+        "normalPattern": "none (clay satin)",
+        "displacementPattern": "",
+        "occlusionPattern": "seam darkening where the screen meets the bezel",
+        "edgeWearPattern": "",
+        "notes": "Satin charcoal shell."
+      },
+      "evidenceRefs": [
+        "full-object"
+      ],
+      "details": [],
+      "fidelityTier": "blockout",
+      "colorMaterialRecipe": {
+        "dominantAlbedo": "rgba(59, 61, 68, 1.0)",
+        "secondaryAlbedo": "rgba(85, 88, 95, 1.0)",
+        "materialClass": "plastic",
+        "materialClassConfidence": 0.7,
+        "colorGradient": {
+          "type": "linear",
+          "stops": [
+            {
+              "position": 0.0,
+              "color": "rgba(85, 88, 95, 1.0)"
+            },
+            {
+              "position": 1.0,
+              "color": "rgba(59, 61, 68, 1.0)"
+            }
+          ]
+        },
+        "evidenceRefs": [
+          "full-object"
+        ]
+      }
+    },
+    {
+      "id": "screen",
+      "name": "Screen panel",
+      "level": "macro",
+      "role": "panel",
+      "importance": 0.95,
+      "confidence": 0.8,
+      "primitive": "extrude",
+      "topologyClass": "assembled-solid",
+      "topologyRationale": "Thin rounded-rectangle panel seated in the shell's front face, sunk below the bezel lip.",
+      "geometryDescriptor": {
+        "topologyIntent": "thin rounded-rectangle panel",
+        "profile2D": {
+          "points": [
+            [
+              0.455,
+              0.855
+            ],
+            [
+              0.45346,
+              0.87455
+            ],
+            [
+              0.44888,
+              0.89363
+            ],
+            [
+              0.44138,
+              0.91175
+            ],
+            [
+              0.43113,
+              0.92847
+            ],
+            [
+              0.41839,
+              0.94339
+            ],
+            [
+              0.40347,
+              0.95613
+            ],
+            [
+              0.38675,
+              0.96638
+            ],
+            [
+              0.36863,
+              0.97388
+            ],
+            [
+              0.34955,
+              0.97846
+            ],
+            [
+              0.33,
+              0.98
+            ],
+            [
+              -0.33,
+              0.98
+            ],
+            [
+              -0.34955,
+              0.97846
+            ],
+            [
+              -0.36863,
+              0.97388
+            ],
+            [
+              -0.38675,
+              0.96638
+            ],
+            [
+              -0.40347,
+              0.95613
+            ],
+            [
+              -0.41839,
+              0.94339
+            ],
+            [
+              -0.43113,
+              0.92847
+            ],
+            [
+              -0.44138,
+              0.91175
+            ],
+            [
+              -0.44888,
+              0.89363
+            ],
+            [
+              -0.45346,
+              0.87455
+            ],
+            [
+              -0.455,
+              0.855
+            ],
+            [
+              -0.455,
+              -0.855
+            ],
+            [
+              -0.45346,
+              -0.87455
+            ],
+            [
+              -0.44888,
+              -0.89363
+            ],
+            [
+              -0.44138,
+              -0.91175
+            ],
+            [
+              -0.43113,
+              -0.92847
+            ],
+            [
+              -0.41839,
+              -0.94339
+            ],
+            [
+              -0.40347,
+              -0.95613
+            ],
+            [
+              -0.38675,
+              -0.96638
+            ],
+            [
+              -0.36863,
+              -0.97388
+            ],
+            [
+              -0.34955,
+              -0.97846
+            ],
+            [
+              -0.33,
+              -0.98
+            ],
+            [
+              0.33,
+              -0.98
+            ],
+            [
+              0.34955,
+              -0.97846
+            ],
+            [
+              0.36863,
+              -0.97388
+            ],
+            [
+              0.38675,
+              -0.96638
+            ],
+            [
+              0.40347,
+              -0.95613
+            ],
+            [
+              0.41839,
+              -0.94339
+            ],
+            [
+              0.43113,
+              -0.92847
+            ],
+            [
+              0.44138,
+              -0.91175
+            ],
+            [
+              0.44888,
+              -0.89363
+            ],
+            [
+              0.45346,
+              -0.87455
+            ],
+            [
+              0.455,
+              -0.855
+            ]
+          ],
+          "depth": 0.006
+        },
+        "edgeTreatment": {
+          "type": "none",
+          "bevelRadius": 0.0,
+          "segments": 1
+        },
+        "deformationStack": [],
+        "uvStrategy": "planar UVs normalised 0..1 across the screen face (for the screenshot texture)",
+        "normalStrategy": "vertex normals from generated geometry"
+      },
+      "parent": "shell",
+      "attachment": null,
+      "dimensions": {
+        "width": 0.91,
+        "height": 1.9599999999999997,
+        "depth": 0.006,
+        "units": "relative",
+        "confidence": 0.75
+      },
+      "transform": {
+        "position": [
+          0,
+          0,
+          0.069
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "actionProfile": {
+        "animationRole": "static",
+        "pivot": {
+          "mode": "center",
+          "localPosition": [
+            0,
+            0,
+            0
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "confidence": 0.8
+        },
+        "transformChannels": {
+          "translate": true,
+          "rotate": true,
+          "scale": true,
+          "bend": false,
+          "twist": false,
+          "detach": false,
+          "visibility": true,
+          "materialState": true
+        },
+        "sockets": [],
+        "collider": {
+          "type": "box",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.91,
+            1.9599999999999997,
+            0.006
+          ],
+          "isTrigger": false,
+          "notes": "Simplified proxy."
+        },
+        "constraints": [],
+        "destruction": {
+          "breakable": false,
+          "fractureGroup": "screen-panel",
+          "seamRefs": [],
+          "detachableFragments": [],
+          "breakImpulse": 0.0,
+          "debrisMaterial": "shell-satin"
+        }
+      },
+      "material": "screen-field",
+      "materialLayers": [
+        "screen-field"
+      ],
+      "deformations": [],
+      "joints": [],
+      "seams": [],
+      "localFeatures": [
+        {
+          "id": "recess-seam",
+          "kind": "seam",
+          "description": "Screen face sits 0.01 below the bezel lip; the step reads as a thin dark seam.",
+          "evidenceRefs": [
+            "full-object"
+          ]
+        }
+      ],
+      "surfaceDetail": {
+        "macroRoughness": 0.35,
+        "microRoughness": 0.02,
+        "bumpAmplitude": 0.0,
+        "normalPattern": "",
+        "displacementPattern": "",
+        "occlusionPattern": "",
+        "edgeWearPattern": "",
+        "notes": "Matte warm-white field; content texture at runtime."
+      },
+      "evidenceRefs": [
+        "full-object"
+      ],
+      "details": [],
+      "fidelityTier": "blockout",
+      "colorMaterialRecipe": {
+        "dominantAlbedo": "rgba(241, 238, 234, 1.0)",
+        "secondaryAlbedo": "rgba(230, 226, 220, 1.0)",
+        "materialClass": "glass",
+        "materialClassConfidence": 0.55,
+        "colorGradient": {
+          "type": "linear",
+          "stops": [
+            {
+              "position": 0.0,
+              "color": "rgba(230, 226, 220, 1.0)"
+            },
+            {
+              "position": 1.0,
+              "color": "rgba(241, 238, 234, 1.0)"
+            }
+          ]
+        },
+        "evidenceRefs": [
+          "full-object"
+        ]
+      }
+    },
+    {
+      "id": "notch",
+      "name": "Notch housing",
+      "level": "meso",
+      "role": "housing",
+      "importance": 0.85,
+      "confidence": 0.75,
+      "primitive": "extrude",
+      "topologyClass": "assembled-solid",
+      "topologyRationale": "Flat housing hanging from the top bezel into the screen, flush with the bezel's front face.",
+      "geometryDescriptor": {
+        "topologyIntent": "rounded-trapezoid tab",
+        "profile2D": {
+          "points": [
+            [
+              0.1911,
+              0.0
+            ],
+            [
+              0.1911,
+              -0.0922
+            ],
+            [
+              0.18957,
+              -0.10385
+            ],
+            [
+              0.18507,
+              -0.1147
+            ],
+            [
+              0.17792,
+              -0.12402
+            ],
+            [
+              0.1686,
+              -0.13117
+            ],
+            [
+              0.15775,
+              -0.13567
+            ],
+            [
+              0.1461,
+              -0.1372
+            ],
+            [
+              -0.1461,
+              -0.1372
+            ],
+            [
+              -0.15775,
+              -0.13567
+            ],
+            [
+              -0.1686,
+              -0.13117
+            ],
+            [
+              -0.17792,
+              -0.12402
+            ],
+            [
+              -0.18507,
+              -0.1147
+            ],
+            [
+              -0.18957,
+              -0.10385
+            ],
+            [
+              -0.1911,
+              -0.0922
+            ],
+            [
+              -0.1911,
+              0.0
+            ]
+          ],
+          "depth": 0.012
+        },
+        "edgeTreatment": {
+          "type": "none",
+          "bevelRadius": 0.0,
+          "segments": 1
+        },
+        "deformationStack": [],
+        "uvStrategy": "generated procedural coordinates",
+        "normalStrategy": "vertex normals from generated geometry"
+      },
+      "parent": "shell",
+      "attachment": null,
+      "dimensions": {
+        "width": 0.3822,
+        "height": 0.1372,
+        "depth": 0.012,
+        "units": "relative",
+        "confidence": 0.7
+      },
+      "transform": {
+        "position": [
+          0,
+          0.9839999999999999,
+          0.07300000000000001
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "actionProfile": {
+        "animationRole": "static",
+        "pivot": {
+          "mode": "center",
+          "localPosition": [
+            0,
+            0,
+            0
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "confidence": 0.8
+        },
+        "transformChannels": {
+          "translate": true,
+          "rotate": true,
+          "scale": true,
+          "bend": false,
+          "twist": false,
+          "detach": false,
+          "visibility": true,
+          "materialState": true
+        },
+        "sockets": [],
+        "collider": {
+          "type": "box",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.3822,
+            0.1372,
+            0.012
+          ],
+          "isTrigger": false,
+          "notes": "Simplified proxy."
+        },
+        "constraints": [],
+        "destruction": {
+          "breakable": false,
+          "fractureGroup": "notch",
+          "seamRefs": [],
+          "detachableFragments": [],
+          "breakImpulse": 0.0,
+          "debrisMaterial": "shell-satin"
+        }
+      },
+      "material": "shell-satin",
+      "materialLayers": [
+        "shell-satin"
+      ],
+      "deformations": [],
+      "joints": [],
+      "seams": [],
+      "localFeatures": [
+        {
+          "id": "housing",
+          "kind": "seam",
+          "description": "Notch 0.42 x screen width, 0.07 x screen height, rounded lower corners r 0.045.",
+          "evidenceRefs": [
+            "full-object"
+          ]
+        }
+      ],
+      "surfaceDetail": {
+        "macroRoughness": 0.0,
+        "microRoughness": 0.0,
+        "bumpAmplitude": 0.0,
+        "normalPattern": "",
+        "displacementPattern": "",
+        "occlusionPattern": "",
+        "edgeWearPattern": "",
+        "notes": ""
+      },
+      "evidenceRefs": [
+        "full-object"
+      ],
+      "details": [],
+      "fidelityTier": "blockout",
+      "colorMaterialRecipe": {
+        "dominantAlbedo": "rgba(59, 61, 68, 1.0)",
+        "secondaryAlbedo": "rgba(46, 48, 54, 1.0)",
+        "materialClass": "plastic",
+        "materialClassConfidence": 0.7,
+        "colorGradient": {
+          "type": "linear",
+          "stops": [
+            {
+              "position": 0.0,
+              "color": "rgba(46, 48, 54, 1.0)"
+            },
+            {
+              "position": 1.0,
+              "color": "rgba(59, 61, 68, 1.0)"
+            }
+          ]
+        },
+        "evidenceRefs": [
+          "full-object"
+        ]
+      }
+    },
+    {
+      "id": "speaker",
+      "name": "Earpiece speaker slot",
+      "level": "meso",
+      "role": "grille",
+      "importance": 0.55,
+      "confidence": 0.6,
+      "primitive": "extrude",
+      "topologyClass": "assembled-solid",
+      "topologyRationale": "A stadium-shaped dark inlay set into the notch face.",
+      "geometryDescriptor": {
+        "topologyIntent": "stadium inlay",
+        "profile2D": {
+          "points": [
+            [
+              0.045,
+              -0.01
+            ],
+            [
+              0.04883,
+              -0.00924
+            ],
+            [
+              0.05207,
+              -0.00707
+            ],
+            [
+              0.05424,
+              -0.00383
+            ],
+            [
+              0.055,
+              0.0
+            ],
+            [
+              0.05424,
+              0.00383
+            ],
+            [
+              0.05207,
+              0.00707
+            ],
+            [
+              0.04883,
+              0.00924
+            ],
+            [
+              0.045,
+              0.01
+            ],
+            [
+              -0.045,
+              0.01
+            ],
+            [
+              -0.04883,
+              0.00924
+            ],
+            [
+              -0.05207,
+              0.00707
+            ],
+            [
+              -0.05424,
+              0.00383
+            ],
+            [
+              -0.055,
+              0.0
+            ],
+            [
+              -0.05424,
+              -0.00383
+            ],
+            [
+              -0.05207,
+              -0.00707
+            ],
+            [
+              -0.04883,
+              -0.00924
+            ],
+            [
+              -0.045,
+              -0.01
+            ]
+          ],
+          "depth": 0.002
+        },
+        "edgeTreatment": {
+          "type": "none",
+          "bevelRadius": 0.0,
+          "segments": 1
+        },
+        "deformationStack": [],
+        "uvStrategy": "generated procedural coordinates",
+        "normalStrategy": "vertex normals from generated geometry"
+      },
+      "parent": "notch",
+      "attachment": null,
+      "dimensions": {
+        "width": 0.11,
+        "height": 0.02,
+        "depth": 0.002,
+        "units": "relative",
+        "confidence": 0.6
+      },
+      "transform": {
+        "position": [
+          -0.01,
+          -0.061739999999999996,
+          0.011
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "actionProfile": {
+        "animationRole": "static",
+        "pivot": {
+          "mode": "center",
+          "localPosition": [
+            0,
+            0,
+            0
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "confidence": 0.8
+        },
+        "transformChannels": {
+          "translate": true,
+          "rotate": true,
+          "scale": true,
+          "bend": false,
+          "twist": false,
+          "detach": false,
+          "visibility": true,
+          "materialState": true
+        },
+        "sockets": [],
+        "collider": {
+          "type": "box",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.11,
+            0.02,
+            0.002
+          ],
+          "isTrigger": false,
+          "notes": "Simplified proxy."
+        },
+        "constraints": [],
+        "destruction": {
+          "breakable": false,
+          "fractureGroup": "notch",
+          "seamRefs": [],
+          "detachableFragments": [],
+          "breakImpulse": 0.0,
+          "debrisMaterial": "shell-satin"
+        }
+      },
+      "material": "speaker-dark",
+      "materialLayers": [
+        "speaker-dark"
+      ],
+      "deformations": [],
+      "joints": [],
+      "seams": [],
+      "localFeatures": [
+        {
+          "id": "slot-groove",
+          "kind": "linework",
+          "description": "Dark capsule slot, 0.11 x 0.02, centred a little left of the notch axis.",
+          "evidenceRefs": [
+            "full-object"
+          ]
+        }
+      ],
+      "surfaceDetail": {
+        "macroRoughness": 0.0,
+        "microRoughness": 0.0,
+        "bumpAmplitude": 0.0,
+        "normalPattern": "",
+        "displacementPattern": "",
+        "occlusionPattern": "",
+        "edgeWearPattern": "",
+        "notes": ""
+      },
+      "evidenceRefs": [
+        "full-object"
+      ],
+      "details": [],
+      "fidelityTier": "blockout",
+      "colorMaterialRecipe": {
+        "dominantAlbedo": "rgba(23, 24, 28, 1.0)",
+        "secondaryAlbedo": "rgba(15, 16, 19, 1.0)",
+        "materialClass": "plastic",
+        "materialClassConfidence": 0.6,
+        "colorGradient": {
+          "type": "linear",
+          "stops": [
+            {
+              "position": 0.0,
+              "color": "rgba(15, 16, 19, 1.0)"
+            },
+            {
+              "position": 1.0,
+              "color": "rgba(23, 24, 28, 1.0)"
+            }
+          ]
+        },
+        "evidenceRefs": [
+          "full-object"
+        ]
+      }
+    },
+    {
+      "id": "lens",
+      "name": "Front camera lens",
+      "level": "meso",
+      "role": "lens",
+      "importance": 0.55,
+      "confidence": 0.6,
+      "primitive": "ellipsoid",
+      "topologyClass": "assembled-solid",
+      "topologyRationale": "A small flattened dome of dark glass right of the speaker slot.",
+      "geometryDescriptor": {
+        "topologyIntent": "flattened dome",
+        "edgeTreatment": {
+          "type": "none",
+          "bevelRadius": 0.0,
+          "segments": 1
+        },
+        "deformationStack": [],
+        "uvStrategy": "generated procedural coordinates",
+        "normalStrategy": "vertex normals from generated geometry"
+      },
+      "parent": "notch",
+      "attachment": null,
+      "dimensions": {
+        "width": 0.03,
+        "height": 0.03,
+        "depth": 0.008,
+        "units": "relative",
+        "confidence": 0.6
+      },
+      "transform": {
+        "position": [
+          0.085,
+          -0.061739999999999996,
+          0.012
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.03,
+          0.03,
+          0.008
+        ]
+      },
+      "actionProfile": {
+        "animationRole": "static",
+        "pivot": {
+          "mode": "center",
+          "localPosition": [
+            0,
+            0,
+            0
+          ],
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "confidence": 0.8
+        },
+        "transformChannels": {
+          "translate": true,
+          "rotate": true,
+          "scale": true,
+          "bend": false,
+          "twist": false,
+          "detach": false,
+          "visibility": true,
+          "materialState": true
+        },
+        "sockets": [],
+        "collider": {
+          "type": "sphere",
+          "offset": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.03,
+            0.03,
+            0.008
+          ],
+          "isTrigger": false,
+          "notes": "Simplified proxy."
+        },
+        "constraints": [],
+        "destruction": {
+          "breakable": false,
+          "fractureGroup": "notch",
+          "seamRefs": [],
+          "detachableFragments": [],
+          "breakImpulse": 0.0,
+          "debrisMaterial": "shell-satin"
+        }
+      },
+      "material": "lens-glass",
+      "materialLayers": [
+        "lens-glass"
+      ],
+      "deformations": [],
+      "joints": [],
+      "seams": [],
+      "localFeatures": [],
+      "surfaceDetail": {
+        "macroRoughness": 0.0,
+        "microRoughness": 0.0,
+        "bumpAmplitude": 0.0,
+        "normalPattern": "",
+        "displacementPattern": "",
+        "occlusionPattern": "",
+        "edgeWearPattern": "",
+        "notes": ""
+      },
+      "evidenceRefs": [
+        "full-object"
+      ],
+      "details": [],
+      "fidelityTier": "blockout",
+      "colorMaterialRecipe": {
+        "dominantAlbedo": "rgba(16, 17, 21, 1.0)",
+        "secondaryAlbedo": "rgba(29, 32, 48, 1.0)",
+        "materialClass": "glass",
+        "materialClassConfidence": 0.7,
+        "colorGradient": {
+          "type": "linear",
+          "stops": [
+            {
+              "position": 0.0,
+              "color": "rgba(29, 32, 48, 1.0)"
+            },
+            {
+              "position": 1.0,
+              "color": "rgba(16, 17, 21, 1.0)"
+            }
+          ]
+        },
+        "evidenceRefs": [
+          "full-object"
+        ]
+      }
+    }
+  ],
+  "materials": [
+    {
+      "id": "shell-satin",
+      "name": "Shell satin (charcoal)",
+      "type": "physical",
+      "shaderModel": "MeshPhysicalMaterial",
+      "baseColor": "#3B3D44",
+      "color": "#3B3D44",
+      "albedo": {
+        "dominant": "#3B3D44",
+        "secondary": [
+          "#2E3036",
+          "#55585F"
+        ],
+        "samplingNotes": "Sampled from the reference crop with its highlights excluded."
+      },
+      "colorVariation": {
+        "palette": [
+          "#3B3D44",
+          "#2E3036",
+          "#55585F"
+        ],
+        "pattern": "smooth",
+        "amplitude": 0.04,
+        "heightCorrelation": 0.0
+      },
+      "roughness": {
+        "base": 0.48,
+        "variation": 0.05,
+        "map": "independent-procedural-field",
+        "localResponse": "lower on the front lip highlight"
+      },
+      "metalness": {
+        "base": 0.0,
+        "variation": 0.0
+      },
+      "ambientOcclusion": {
+        "cavityStrength": 0.25,
+        "contactShadowBias": 0.35,
+        "notes": "Darken creases, seams, intersections, and recessed local features."
+      },
+      "wear": {
+        "edgeWear": 0.0,
+        "scratches": [],
+        "chips": []
+      },
+      "dirt": {
+        "amount": 0.0,
+        "cavityBias": 0.0,
+        "color": "#2F2A22"
+      },
+      "localOverrides": [
+        {
+          "id": "broad-highlight",
+          "region": "upper-left lip and flank",
+          "roughness": 0.32,
+          "notes": "Soft broad highlight on the rounded lip.",
+          "evidenceRefs": [
+            "full-object"
+          ]
+        }
+      ],
+      "shaderNotes": [
+        "Prefer MeshPhysicalMaterial when clearcoat, sheen, transmission, or thin-surface response is observed; otherwise use MeshStandardMaterial-compatible PBR channels.",
+        "Generate albedo, roughness, height/normal, and AO independently; never alias albedo into roughness.",
+        "Use normal/bump/displacement only when they map to observed surface relief.",
+        "Use displacement geometry when the observed relief changes the close-up silhouette; texture-only relief is insufficient there."
+      ],
+      "notes": "Satin clay-like dielectric.",
+      "clearcoat": 0.25,
+      "clearcoatRoughness": 0.4,
+      "textureless": {
+        "declared": true,
+        "evidence": [
+          "material-crops/shell.png: smooth clay-render region with no grain, print or pores; extract_pbr_evidence confidence 0.86 (material-evidence/shell-satin/evidence.json)",
+          "reference.png is a flat-shaded designer-toy style render: identity is silhouette, proportion and flat colour regions"
+        ]
+      }
+    },
+    {
+      "id": "screen-field",
+      "name": "Screen field (warm white)",
+      "type": "physical",
+      "shaderModel": "MeshPhysicalMaterial",
+      "baseColor": "#F1EEEA",
+      "color": "#F1EEEA",
+      "albedo": {
+        "dominant": "#F1EEEA",
+        "secondary": [
+          "#E6E2DC",
+          "#FFFFFF"
+        ],
+        "samplingNotes": "Sampled from the reference crop with its highlights excluded."
+      },
+      "colorVariation": {
+        "palette": [
+          "#F1EEEA",
+          "#E6E2DC",
+          "#FFFFFF"
+        ],
+        "pattern": "smooth",
+        "amplitude": 0.04,
+        "heightCorrelation": 0.0
+      },
+      "roughness": {
+        "base": 0.36,
+        "variation": 0.05,
+        "map": "independent-procedural-field",
+        "localResponse": "lower on the front lip highlight"
+      },
+      "metalness": {
+        "base": 0.0,
+        "variation": 0.0
+      },
+      "ambientOcclusion": {
+        "cavityStrength": 0.25,
+        "contactShadowBias": 0.35,
+        "notes": "Darken creases, seams, intersections, and recessed local features."
+      },
+      "wear": {
+        "edgeWear": 0.0,
+        "scratches": [],
+        "chips": []
+      },
+      "dirt": {
+        "amount": 0.0,
+        "cavityBias": 0.0,
+        "color": "#2F2A22"
+      },
+      "localOverrides": [
+        {
+          "id": "content-decal",
+          "region": "whole screen face",
+          "map": "runtime screenshot texture (sRGB)",
+          "notes": "The page supplies the app screenshot.",
+          "evidenceRefs": [
+            "full-object"
+          ]
+        }
+      ],
+      "shaderNotes": [
+        "Prefer MeshPhysicalMaterial when clearcoat, sheen, transmission, or thin-surface response is observed; otherwise use MeshStandardMaterial-compatible PBR channels.",
+        "Generate albedo, roughness, height/normal, and AO independently; never alias albedo into roughness.",
+        "Use normal/bump/displacement only when they map to observed surface relief.",
+        "Use displacement geometry when the observed relief changes the close-up silhouette; texture-only relief is insufficient there."
+      ],
+      "notes": "Matte field under a thin clearcoat standing in for cover glass.",
+      "clearcoat": 0.6,
+      "clearcoatRoughness": 0.12,
+      "textureless": {
+        "declared": true,
+        "evidence": [
+          "material-crops/screen.png: smooth clay-render region with no grain, print or pores; extract_pbr_evidence confidence 0.651 (material-evidence/screen-field/evidence.json)",
+          "reference.png is a flat-shaded designer-toy style render: identity is silhouette, proportion and flat colour regions"
+        ]
+      }
+    },
+    {
+      "id": "speaker-dark",
+      "name": "Speaker slot",
+      "type": "physical",
+      "shaderModel": "MeshPhysicalMaterial",
+      "baseColor": "#17181C",
+      "color": "#17181C",
+      "albedo": {
+        "dominant": "#17181C",
+        "secondary": [
+          "#0F1013"
+        ],
+        "samplingNotes": "Sampled from the reference crop with its highlights excluded."
+      },
+      "colorVariation": {
+        "palette": [
+          "#17181C",
+          "#0F1013"
+        ],
+        "pattern": "smooth",
+        "amplitude": 0.04,
+        "heightCorrelation": 0.0
+      },
+      "roughness": {
+        "base": 0.8,
+        "variation": 0.05,
+        "map": "independent-procedural-field",
+        "localResponse": "lower on the front lip highlight"
+      },
+      "metalness": {
+        "base": 0.0,
+        "variation": 0.0
+      },
+      "ambientOcclusion": {
+        "cavityStrength": 0.25,
+        "contactShadowBias": 0.35,
+        "notes": "Darken creases, seams, intersections, and recessed local features."
+      },
+      "wear": {
+        "edgeWear": 0.0,
+        "scratches": [],
+        "chips": []
+      },
+      "dirt": {
+        "amount": 0.0,
+        "cavityBias": 0.0,
+        "color": "#2F2A22"
+      },
+      "localOverrides": [],
+      "shaderNotes": [
+        "Prefer MeshPhysicalMaterial when clearcoat, sheen, transmission, or thin-surface response is observed; otherwise use MeshStandardMaterial-compatible PBR channels.",
+        "Generate albedo, roughness, height/normal, and AO independently; never alias albedo into roughness.",
+        "Use normal/bump/displacement only when they map to observed surface relief.",
+        "Use displacement geometry when the observed relief changes the close-up silhouette; texture-only relief is insufficient there."
+      ],
+      "notes": "Matte near-black inlay.",
+      "textureless": {
+        "declared": true,
+        "evidence": [
+          "material-crops/speaker.png: smooth clay-render region with no grain, print or pores; extract_pbr_evidence confidence 0.765 (material-evidence/speaker-dark/evidence.json)",
+          "reference.png is a flat-shaded designer-toy style render: identity is silhouette, proportion and flat colour regions"
+        ]
+      }
+    },
+    {
+      "id": "lens-glass",
+      "name": "Camera glass",
+      "type": "physical",
+      "shaderModel": "MeshPhysicalMaterial",
+      "baseColor": "#101115",
+      "color": "#101115",
+      "albedo": {
+        "dominant": "#101115",
+        "secondary": [
+          "#1D2030"
+        ],
+        "samplingNotes": "Sampled from the reference crop with its highlights excluded."
+      },
+      "colorVariation": {
+        "palette": [
+          "#101115",
+          "#1D2030"
+        ],
+        "pattern": "smooth",
+        "amplitude": 0.04,
+        "heightCorrelation": 0.0
+      },
+      "roughness": {
+        "base": 0.1,
+        "variation": 0.05,
+        "map": "independent-procedural-field",
+        "localResponse": "lower on the front lip highlight"
+      },
+      "metalness": {
+        "base": 0.0,
+        "variation": 0.0
+      },
+      "ambientOcclusion": {
+        "cavityStrength": 0.25,
+        "contactShadowBias": 0.35,
+        "notes": "Darken creases, seams, intersections, and recessed local features."
+      },
+      "wear": {
+        "edgeWear": 0.0,
+        "scratches": [],
+        "chips": []
+      },
+      "dirt": {
+        "amount": 0.0,
+        "cavityBias": 0.0,
+        "color": "#2F2A22"
+      },
+      "localOverrides": [
+        {
+          "id": "hotspot",
+          "region": "lens dome",
+          "roughness": 0.05,
+          "notes": "Small specular hotspot.",
+          "evidenceRefs": [
+            "full-object"
+          ]
+        }
+      ],
+      "shaderNotes": [
+        "Prefer MeshPhysicalMaterial when clearcoat, sheen, transmission, or thin-surface response is observed; otherwise use MeshStandardMaterial-compatible PBR channels.",
+        "Generate albedo, roughness, height/normal, and AO independently; never alias albedo into roughness.",
+        "Use normal/bump/displacement only when they map to observed surface relief.",
+        "Use displacement geometry when the observed relief changes the close-up silhouette; texture-only relief is insufficient there."
+      ],
+      "notes": "Glossy dark glass.",
+      "clearcoat": 1.0,
+      "clearcoatRoughness": 0.0525,
+      "textureless": {
+        "declared": true,
+        "evidence": [
+          "material-crops/lens.png: smooth clay-render region with no grain, print or pores; extract_pbr_evidence confidence 0.727 (material-evidence/lens-glass/evidence.json)",
+          "reference.png is a flat-shaded designer-toy style render: identity is silhouette, proportion and flat colour regions"
+        ]
+      }
+    }
+  ],
+  "repetitionSystems": [],
+  "buildPasses": [
+    {
+      "id": "blockout",
+      "goal": "Match macro silhouette and proportions.",
+      "componentRefs": [
+        "shell",
+        "screen",
+        "notch",
+        "speaker",
+        "lens"
+      ],
+      "acceptance": [
+        "Silhouette reads correctly without materials.",
+        "Quality contract has named all required macro feature groups before code generation.",
+        "AI vision comparison score meets selfCorrectLoop.visualAcceptance.threshold."
+      ]
+    },
+    {
+      "id": "structural-pass",
+      "goal": "Build the component hierarchy implied by the pre-spec complexity assessment.",
+      "componentRefs": [
+        "shell",
+        "screen",
+        "notch",
+        "speaker",
+        "lens"
+      ],
+      "acceptance": [
+        "Macro, meso, and repeated structures meet qualityContract.minimumSpecDepth.",
+        "Parent-child relations, joints, seams, sockets, and contact points are explicit.",
+        "Every attached child appendage/connector has parentSocket, localStart/localEnd, contactType, embedDepth or overlap, and gapTolerance.",
+        "AI vision comparison score meets selfCorrectLoop.visualAcceptance.threshold."
+      ]
+    },
+    {
+      "id": "form-refinement",
+      "goal": "Refine shape, deformation, bevels, tapers, curves, asymmetry, and visible local geometry.",
+      "componentRefs": [
+        "shell",
+        "screen",
+        "notch",
+        "speaker",
+        "lens"
+      ],
+      "acceptance": [
+        "Important visible forms are represented in component geometryDescriptor, deformations, localFeatures, or repetitionSystems.",
+        "Endpoint-based child parts are rooted at their attachment sockets and do not visibly float away from parents.",
+        "AI vision comparison score meets selfCorrectLoop.visualAcceptance.threshold."
+      ]
+    },
+    {
+      "id": "material-pass",
+      "goal": "Match material color, roughness, bump, and local variation.",
+      "componentRefs": [
+        "shell",
+        "screen",
+        "notch",
+        "speaker",
+        "lens"
+      ],
+      "acceptance": [
+        "Reference-derived albedo palette records dominant, secondary, and accent colors per visible material.",
+        "Each important material defines roughness variation and at least one normal/bump/displacement response.",
+        "Local material overrides, dirt/wear/stains/moss/chips/scratches or equivalent masks are tied to evidenceRefs.",
+        "Thin, transparent, reflective, wet, or fibrous materials document alpha/transmission/clearcoat/metalness/fiber response when relevant.",
+        "Generated preview uses procedural albedo/roughness/bump texture or vertex color variation instead of one flat color.",
+        "Generated preview uses independent PBR maps at 1024px or higher for the quality-first tier.",
+        "If source pixels are available, referencePbr extraction passed at confidence >= 0.7 or the pass is stopped/requesting better references.",
+        "Macro, meso, and micro surface frequency bands are visible at the intended review distance without obvious tiling.",
+        "AI vision comparison score meets selfCorrectLoop.visualAcceptance.threshold."
+      ]
+    },
+    {
+      "id": "surface-pass",
+      "goal": "Add procedural surface locality such as normal/bump/displacement, AO, dirt, stains, chips, grain, moss, scratches, and wear.",
+      "componentRefs": [
+        "shell",
+        "screen",
+        "notch",
+        "speaker",
+        "lens"
+      ],
+      "acceptance": [
+        "Every required material feature group has local overrides or surfaceDetail tied to evidenceRefs.",
+        "A grazing-angle close-up proves that normal/height detail breaks highlights naturally and does not read as smooth plastic.",
+        "AI vision comparison score meets selfCorrectLoop.visualAcceptance.threshold."
+      ]
+    },
+    {
+      "id": "lighting-pass",
+      "goal": "Make material and form readable under neutral turntable lighting plus optional reference lighting.",
+      "componentRefs": [
+        "shell",
+        "screen",
+        "notch",
+        "speaker",
+        "lens"
+      ],
+      "acceptance": [
+        "lightingFromPhoto identifies key light direction/color/intensity, fill light, rim or environment light, and ambient color.",
+        "Exposure, tone mapping, background color/gradient, shadow softness, and contact shadow behavior are specified.",
+        "Lighting does not hide geometry/material gaps and screenshots can be compared fairly to the reference.",
+        "Neutral, grazing, and reference-matched lighting checks distinguish material errors from lighting errors.",
+        "AI vision comparison score meets selfCorrectLoop.visualAcceptance.threshold."
+      ]
+    },
+    {
+      "id": "interaction-pass",
+      "goal": "Make the model ready for future animation, transformation, physics, or destruction.",
+      "componentRefs": [
+        "shell",
+        "screen",
+        "notch",
+        "speaker",
+        "lens"
+      ],
+      "acceptance": [
+        "Macro and movable meso components have stable pivot nodes.",
+        "Sockets, collider proxies, and destruction metadata are present for future runtime actions.",
+        "AI vision comparison score meets selfCorrectLoop.visualAcceptance.threshold."
+      ]
+    },
+    {
+      "id": "optimization-pass",
+      "goal": "Protect runtime performance after visual fidelity is accepted.",
+      "componentRefs": [
+        "shell",
+        "screen",
+        "notch",
+        "speaker",
+        "lens"
+      ],
+      "acceptance": [
+        "Triangle count, draw calls, instancing, LOD strategy, and FPS target are documented or verified.",
+        "Repeated detail is instanced or simplified where possible without breaking silhouette/material believability."
+      ]
+    }
+  ],
+  "visualEvidence": [
+    {
+      "timestamp": "2026-12-17T02:03:31.194284+00:00",
+      "passId": "blockout",
+      "estimatedFidelity": 0.74,
+      "aiVisionScore": 0.74,
+      "visualAcceptanceThreshold": 0.7,
+      "layerScores": {
+        "silhouetteProportion": 0.88,
+        "componentStructure": 0.7,
+        "formDetail": 0.62,
+        "materialSurface": 0.35,
+        "lightingCamera": 0.65
+      },
+      "featureReviews": [
+        {
+          "id": "overall-silhouette",
+          "score": 0.88,
+          "notes": "Rounded slab, 2.05 aspect and 0.17 corner radius match; IoU 0.956 at the fitted pose."
+        },
+        {
+          "id": "bezel-and-screen",
+          "score": 0.55,
+          "notes": "Blockout clay: the recessed screen exists but the bezel ring does not read without materials."
+        },
+        {
+          "id": "notch-system",
+          "score": 0.72,
+          "notes": "Notch, speaker slot and lens in place; the notch edge is faint in flat clay."
+        },
+        {
+          "id": "reference-material-system",
+          "score": 0.3,
+          "notes": "Not in scope for blockout (neutral clay)."
+        }
+      ],
+      "referenceScreenshot": "reference.png",
+      "renderScreenshot": "renders/blockout/reference.png",
+      "comparisonImage": "renders/blockout/cmp.png",
+      "cameraView": "",
+      "notes": "",
+      "aiVisionNotes": ""
+    }
+  ],
+  "reviewHistory": [
+    {
+      "timestamp": "2026-12-17T02:03:31.194284+00:00",
+      "passId": "blockout",
+      "estimatedFidelity": 0.74,
+      "aiVisionScore": 0.74,
+      "visualAcceptanceThreshold": 0.7,
+      "layerScores": {
+        "silhouetteProportion": 0.88,
+        "componentStructure": 0.7,
+        "formDetail": 0.62,
+        "materialSurface": 0.35,
+        "lightingCamera": 0.65
+      },
+      "featureReviews": [
+        {
+          "id": "overall-silhouette",
+          "score": 0.88,
+          "notes": "Rounded slab, 2.05 aspect and 0.17 corner radius match; IoU 0.956 at the fitted pose."
+        },
+        {
+          "id": "bezel-and-screen",
+          "score": 0.55,
+          "notes": "Blockout clay: the recessed screen exists but the bezel ring does not read without materials."
+        },
+        {
+          "id": "notch-system",
+          "score": 0.72,
+          "notes": "Notch, speaker slot and lens in place; the notch edge is faint in flat clay."
+        },
+        {
+          "id": "reference-material-system",
+          "score": 0.3,
+          "notes": "Not in scope for blockout (neutral clay)."
+        }
+      ],
+      "action": "stop",
+      "summary": "Blockout silhouette matches (IoU 0.956, aspect delta 0.021, scale delta 0.010 at roll -23, yaw -10). The mandatory turntable gate fails at 90 and 270 degrees: the phone is a thin plate (thickness 0.085 x width) and its edge-on area ratio is 0.103 < 0.15. Per the thin-solid method card this failure is kept, not waived, so the reconstruction is reported as a draft and the loop stops here. The page restyles every material, so the reference-matching material, surface and lighting passes are not pursued.",
+      "matched": [
+        "silhouette",
+        "aspect ratio",
+        "scale",
+        "notch position",
+        "near flank visible"
+      ],
+      "mismatches": [
+        "turntable side views collapse (thin plate, retained failure)",
+        "bezel ring not visible in neutral clay",
+        "thickness unmeasured (assumed 0.085 x width)"
+      ],
+      "specFixes": [],
+      "codeFixes": [],
+      "evidence": [
+        "renders/blockout/diagnose.json",
+        "renders/blockout/multi-angle.txt",
+        "renders/blockout/turntable.json",
+        "renders/blockout/interior.txt"
+      ],
+      "mapStrippedRender": "renders/blockout/stripped.png",
+      "visualEvidence": {
+        "referenceScreenshot": "reference.png",
+        "renderScreenshot": "renders/blockout/reference.png",
+        "comparisonImage": "renders/blockout/cmp.png",
+        "cameraView": "",
+        "notes": "",
+        "aiVisionNotes": ""
+      }
+    }
+  ],
+  "lodPlan": [
+    {
+      "tier": "near",
+      "distance": 0,
+      "strategy": "full component tree and material layers"
+    },
+    {
+      "tier": "far",
+      "distance": 30,
+      "strategy": "merge static components and reduce local feature geometry"
+    }
+  ],
+  "performanceBudget": {
+    "qualityPriority": "reference-fidelity",
+    "targetTriangles": 6000,
+    "maxDrawCalls": 12,
+    "textureSize": 1024,
+    "fpsTarget": 60,
+    "optimizationPolicy": "Reach accepted visual fidelity first, then optimize without removing reference-critical geometry or surface layers."
+  },
+  "lightingFromPhoto": [
+    {
+      "id": "key",
+      "type": "key light",
+      "direction": "upper left, in front",
+      "color": "#FFF4E6",
+      "intensity": "high, soft (area light)"
+    },
+    {
+      "id": "fill",
+      "type": "fill light",
+      "direction": "right",
+      "color": "#F3E8FF",
+      "intensity": "low"
+    },
+    {
+      "id": "env",
+      "type": "rim or environment light",
+      "direction": "surround (room environment)",
+      "color": "#FFE7C2",
+      "intensity": "medium"
+    },
+    {
+      "id": "exposure",
+      "type": "exposure and tone mapping",
+      "value": "ACES filmic tone mapping, exposure 1.0, sRGB output"
+    },
+    {
+      "id": "contact",
+      "type": "contact shadow",
+      "value": "soft ground contact shadow under the phone, 0.35 opacity, blurred"
+    }
+  ],
+  "proceduralStrategy": [
+    "Block out macro silhouette first.",
+    "Add component hierarchy and joints.",
+    "Create stable pivot groups, sockets, collider proxies, and destruction metadata before visual polish.",
+    "Refine forms with bevels, tapers, bends, and procedural noise.",
+    "Run reference PBR extraction for important source-image materials and stop when confidence is below the target threshold.",
+    "Add material variation before adding expensive micro-geometry."
+  ],
+  "animationAnchors": [
+    "root pivot node supports whole-object translation, rotation, scale, and visibility changes",
+    "component pivot groups support later local transforms without rebuilding geometry"
+  ],
+  "destructionAnchors": [
+    "actionProfile.destruction.fractureGroup marks detachable or breakable component sets",
+    "component seams and sockets define plausible break points instead of random explosions"
+  ],
+  "risks": [],
+  "localSpecSearch": {
+    "collection": "core_3d",
+    "query": "Notched smartphone rounded rectangle extruded thin plate recessed screen panel bezel",
+    "index": {
+      "status": "hit",
+      "reason": "current",
+      "fingerprint": "53d8d61faf97fb7ed231cd55ab6b314f1e5db8bc39e84c0e8cb68810caadfb3e"
+    },
+    "matches": [
+      {
+        "record_id": "core.procedural.thin-solid",
+        "file_path": "grimoire/review/procedural_evidence.md",
+        "heading": "Thin solids",
+        "key_path": null,
+        "score": 13.377246977674,
+        "snippets": [
+          "Use when a plate, board or panel nearly vanishes from the side, or a silhouette check reports a collapsed view. The stock 0.15 collapse ratio describes the whole frame, not a named part. Without part-isolated evidence of a closed solid, matched ..."
+        ],
+        "source_refs": [
+          {
+            "path": "grimoire/review/procedural_evidence.md",
+            "heading": "Thin solids",
+            "key_path": null
+          },
+          {
+            "path": "grimoire/intake/procedural_decisions.md",
+            "heading": "Decision table",
+            "key_path": null
+          },
+          {
+            "path": "forge/stage4_review/diagnose_render_multi_angle.py",
+            "heading": null,
+            "key_path": null
+          }
+        ],
+        "evidence_refs": [
+          {
+            "kind": "source",
+            "ref": "grimoire/review/procedural_evidence.md",
+            "note": "Method section this card summarises."
+          },
+          {
+            "kind": "tool",
+            "ref": "forge/stage4_review/diagnose_render_multi_angle.py",
+            "note": "Executable entry point for frame collapse."
+          },
+          {
+            "kind": "tool",
+            "ref": "forge/stage4_review/turntable_gate.py",
+            "note": "Turntable gate; not a per-part thickness measurement."
+          }
+        ]
+      },
+      {
+        "record_id": "core.construction.plate",
+        "file_path": "grimoire/build/geometry_patterns.md",
+        "heading": "Pick the construction by the cue",
+        "key_path": null,
+        "score": 10.247959336482,
+        "snippets": [
+          "Use shoulder_plate for a convex XY cover with unequal planar corner fillets tangent to the straight sides. Extrude profile2D with offset elliptical holes so an oblong vent has real cut walls, not a dark patch. A non-elliptical slot needs a ..."
+        ],
+        "source_refs": [
+          {
+            "path": "grimoire/build/geometry_patterns.md",
+            "heading": "Pick the construction by the cue",
+            "key_path": null
+          },
+          {
+            "path": "grimoire/build/detail_construction.md",
+            "heading": "Author a kitchen timer in local units",
+            "key_path": null
+          },
+          {
+            "path": "grimoire/build/detail_construction.md",
+            "heading": "Build the finish and prove it on the emitted part",
+            "key_path": null
+          }
+        ],
+        "evidence_refs": [
+          {
+            "kind": "source",
+            "ref": "grimoire/build/geometry_patterns.md"
+          },
+          {
+            "kind": "source",
+            "ref": "grimoire/build/detail_construction.md"
+          }
+        ]
+      },
+      {
+        "record_id": "core.shader-mapping-capsulegeometry-rounded-edge-components",
+        "file_path": "docs/raw/img2threejs-skill-dataset.json",
+        "heading": null,
+        "key_path": "categories.rendering_shader_mapping[6]",
+        "score": 4.897401770067,
+        "snippets": [
+          "Maps to components with hemispherical rounded ends. \u00c1nh x\u1ea1 t\u1edbi c\u00e1c b\u1ed9 ph\u1eadn c\u00f3 \u0111\u1ea7u bo tr\u00f2n d\u1ea1ng b\u00e1n c\u1ea7u. Recognition cues: Rod-like part with distinctly rounded (not flat-cut) ends, e.g. a knife spine or a safety lever D\u1ea5u hi\u1ec7u nh\u1eadn di\u1ec7n: B\u1ed9 ph\u1eadn ..."
+        ],
+        "source_refs": [
+          {
+            "path": "docs/raw/img2threejs-skill-dataset.json",
+            "heading": null,
+            "key_path": "categories.rendering_shader_mapping[6]"
+          }
+        ],
+        "evidence_refs": [
+          {
+            "kind": "source",
+            "ref": "docs/raw/img2threejs-skill-dataset.json",
+            "note": "img2threejs NotebookLM research distillation"
+          }
+        ]
+      }
+    ]
+  },
+  "tier1Results": [
+    {
+      "passed": false,
+      "checks": {
+        "silhouetteIoU": 0.4064,
+        "aspectRatioDelta": 0.0,
+        "scaleDelta": 0.0,
+        "bilateralSymmetryError": 0.0,
+        "colorDelta": {
+          "checked": 5,
+          "maxDeltaE": 44.23,
+          "perComponent": [
+            {
+              "componentId": null,
+              "deltaE": 23.72
+            },
+            {
+              "componentId": null,
+              "deltaE": 35.43
+            },
+            {
+              "componentId": null,
+              "deltaE": 23.72
+            },
+            {
+              "componentId": null,
+              "deltaE": 41.05
+            },
+            {
+              "componentId": null,
+              "deltaE": 44.23
+            }
+          ],
+          "gated": false
+        }
+      },
+      "failures": [
+        "silhouette IoU 0.406 is below threshold 0.85",
+        "blockout requires --map-stripped-render evidence"
+      ],
+      "maskWarnings": [
+        "reference: 33.1% of foreground cells lie outside the largest connected blob and were excluded from the bounding box; if the subject really has separated parts in this projection, they are not being measured",
+        "render: image is not clearly isolated from background; using most pixels as material evidence"
+      ],
+      "renderHash": "c90a931341c8e391",
+      "passId": "blockout"
+    },
+    {
+      "passed": false,
+      "checks": {
+        "silhouetteIoU": 0.4069,
+        "aspectRatioDelta": 0.1136,
+        "scaleDelta": 0.4545,
+        "bilateralSymmetryError": 0.0,
+        "colorDelta": {
+          "checked": 5,
+          "maxDeltaE": 44.23,
+          "perComponent": [
+            {
+              "componentId": null,
+              "deltaE": 23.72
+            },
+            {
+              "componentId": null,
+              "deltaE": 35.38
+            },
+            {
+              "componentId": null,
+              "deltaE": 23.72
+            },
+            {
+              "componentId": null,
+              "deltaE": 41.05
+            },
+            {
+              "componentId": null,
+              "deltaE": 44.23
+            }
+          ],
+          "gated": false
+        }
+      },
+      "failures": [
+        "silhouette IoU 0.407 is below threshold 0.85",
+        "aspect-ratio delta 0.114 exceeds threshold 0.05",
+        "scale delta 0.455 exceeds threshold 0.08",
+        "blockout requires --map-stripped-render evidence"
+      ],
+      "maskWarnings": [
+        "render: image is not clearly isolated from background; using most pixels as material evidence"
+      ],
+      "renderHash": "4fc74d180098749d",
+      "passId": "blockout"
+    },
+    {
+      "passed": false,
+      "checks": {
+        "silhouetteIoU": 0.7504,
+        "aspectRatioDelta": 0.3033,
+        "scaleDelta": 0.3104,
+        "bilateralSymmetryError": 0.1376,
+        "colorDelta": {
+          "checked": 5,
+          "maxDeltaE": 39.0,
+          "perComponent": [
+            {
+              "componentId": null,
+              "deltaE": 18.42
+            },
+            {
+              "componentId": null,
+              "deltaE": 35.53
+            },
+            {
+              "componentId": null,
+              "deltaE": 18.42
+            },
+            {
+              "componentId": null,
+              "deltaE": 35.8
+            },
+            {
+              "componentId": null,
+              "deltaE": 39.0
+            }
+          ],
+          "gated": false
+        }
+      },
+      "failures": [
+        "silhouette IoU 0.750 is below threshold 0.85",
+        "aspect-ratio delta 0.303 exceeds threshold 0.05",
+        "scale delta 0.310 exceeds threshold 0.08",
+        "blockout requires --map-stripped-render evidence"
+      ],
+      "maskWarnings": [],
+      "renderHash": "b3c685976a103903",
+      "passId": "blockout"
+    },
+    {
+      "passed": true,
+      "checks": {
+        "silhouetteIoU": 0.9558,
+        "aspectRatioDelta": 0.0207,
+        "scaleDelta": 0.0095,
+        "bilateralSymmetryError": 0.2723,
+        "colorDelta": {
+          "checked": 5,
+          "maxDeltaE": 48.89,
+          "perComponent": [
+            {
+              "componentId": null,
+              "deltaE": 28.32
+            },
+            {
+              "componentId": null,
+              "deltaE": 21.05
+            },
+            {
+              "componentId": null,
+              "deltaE": 28.32
+            },
+            {
+              "componentId": null,
+              "deltaE": 45.71
+            },
+            {
+              "componentId": null,
+              "deltaE": 48.89
+            }
+          ],
+          "gated": false
+        }
+      },
+      "failures": [],
+      "maskWarnings": [],
+      "renderHash": "4030219b4603e0a1",
+      "passId": "blockout",
+      "mapStrippedRender": "renders/blockout/stripped.png"
+    }
+  ]
+}

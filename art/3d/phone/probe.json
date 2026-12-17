@@ -1,0 +1,13 @@
+{
+  "path": "/home/user/krna-portfolio/art/3d/phone/reference.png",
+  "type": "png",
+  "bytes": 90567,
+  "width": 235,
+  "height": 280,
+  "aspectRatio": 0.8392857142857143,
+  "technicalSuitability": "conditional",
+  "warnings": [
+    "low resolution; small geometry/material details may be unreliable"
+  ],
+  "note": "This is only technical image probing. Semantic object suitability still requires visual inspection."
+}

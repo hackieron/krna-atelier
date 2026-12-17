@@ -1,0 +1,519 @@
+{
+  "targetName": "Notched smartphone",
+  "sourceImage": "reference.png",
+  "preSpecAssessment": {
+    "objectClass": {
+      "primaryType": "smartphone handset (notched slab phone)",
+      "primaryDomain": "object",
+      "formLanguage": [
+        "hard-surface",
+        "geometric"
+      ],
+      "structureKind": [
+        "layered shell",
+        "compound object"
+      ],
+      "motionPotential": [
+        "whole-object transform"
+      ],
+      "materialFamilies": [
+        "plastic",
+        "glass-like"
+      ],
+      "notes": "Clay-style render of a notched phone: a charcoal satin shell around a recessed warm-white screen. The on-screen UI is app content, replaced at runtime by a screenshot texture."
+    },
+    "complexity": {
+      "tier": "moderate",
+      "scores": {
+        "silhouetteComplexity": 1,
+        "componentCount": 2,
+        "hierarchyDepth": 1,
+        "repetitionDensity": 0,
+        "materialLayerCount": 2,
+        "localDetailDensity": 1,
+        "occlusionRisk": 1,
+        "actionReadinessNeed": 1
+      },
+      "estimatedCounts": {
+        "macroComponents": 2,
+        "mesoComponents": 3,
+        "microFeatureGroups": 2,
+        "materialLayers": 3,
+        "repetitionSystems": 0
+      },
+      "reasoning": [
+        "Two macro parts (shell, screen) and three meso parts (notch housing, speaker slot, camera lens) on one bilateral slab.",
+        "Identity lives in the corner radius, the thin uniform bezel and the notch silhouette, not in surface wear.",
+        "No repeated systems: one speaker slot and one camera dot."
+      ]
+    },
+    "specDepthDecision": {
+      "requiredDepth": "moderate",
+      "minimumComponentLevels": [
+        "macro",
+        "meso"
+      ],
+      "needsRepetitionSystems": false,
+      "needsMaterialLocalOverrides": true,
+      "needsMultipleReviewViews": true,
+      "needsActionReadyHierarchy": true,
+      "rationale": "A moderate compound slab: macro shell + screen, meso notch parts; local overrides carry the bezel's satin highlight and the screen's matte field."
+    },
+    "unknownsToResolveBeforeImplementation": [
+      "Back face and its camera module are hidden: the back is built plain (flagged speculative).",
+      "Side buttons on the far flank are hidden: not modelled.",
+      "Exact thickness undetermined: estimated at 0.085 x width from the visible near-flank band.",
+      "Cover glass: none visible in the clay render; a thin clearcoat stands in on the screen (inference)."
+    ],
+    "detailInventory": {
+      "scanMethod": "grid-3x3",
+      "targetMinDetails": 9,
+      "note": "Enumerate every identity-defining small detail before authoring the spec. Each detail must map to a component.localFeatures entry or material.localOverrides entry, never prose only. Use forge/stage1_intake/build_detail_inventory.py to scan zones.",
+      "details": [
+        {
+          "id": "d-corner-radius",
+          "kind": "bevel",
+          "description": "Large constant corner radius on the shell, 0.17 x width, on all four corners.",
+          "region": {
+            "x": 0.12,
+            "y": 0.05,
+            "width": 0.76,
+            "height": 0.9,
+            "units": "normalized"
+          },
+          "scale": "macro",
+          "affects": "silhouette",
+          "mapsTo": {
+            "type": "localFeature",
+            "ref": "shell.corner-radius"
+          },
+          "evidenceRef": "di-zones/zone-r0c1.png",
+          "confidence": 0.85
+        },
+        {
+          "id": "d-bezel-band",
+          "kind": "bevel",
+          "description": "Uniform charcoal bezel ring, 0.045 x width, with a soft bright rim highlight along the upper-left edge (a rounded lip).",
+          "region": {
+            "x": 0.1,
+            "y": 0.05,
+            "width": 0.8,
+            "height": 0.9,
+            "units": "normalized"
+          },
+          "scale": "meso",
+          "affects": "form+roughness",
+          "mapsTo": {
+            "type": "localFeature",
+            "ref": "shell.bezel-lip"
+          },
+          "evidenceRef": "di-zones/zone-r1c0.png",
+          "confidence": 0.8
+        },
+        {
+          "id": "d-notch",
+          "kind": "seam",
+          "description": "Notch housing hanging from the top bezel, 0.42 x screen width, 0.07 x screen height, rounded lower corners.",
+          "region": {
+            "x": 0.42,
+            "y": 0.08,
+            "width": 0.3,
+            "height": 0.12,
+            "units": "normalized"
+          },
+          "scale": "meso",
+          "affects": "silhouette",
+          "mapsTo": {
+            "type": "localFeature",
+            "ref": "notch.housing"
+          },
+          "evidenceRef": "di-zones/zone-r0c1.png",
+          "confidence": 0.8
+        },
+        {
+          "id": "d-speaker",
+          "kind": "linework",
+          "description": "Speaker slot: a short dark capsule groove centred in the notch.",
+          "region": {
+            "x": 0.55,
+            "y": 0.12,
+            "width": 0.1,
+            "height": 0.04,
+            "units": "normalized"
+          },
+          "scale": "micro",
+          "affects": "form",
+          "mapsTo": {
+            "type": "localFeature",
+            "ref": "speaker.slot-groove"
+          },
+          "evidenceRef": "di-zones/zone-r0c1.png",
+          "confidence": 0.65
+        },
+        {
+          "id": "d-camera",
+          "kind": "gloss",
+          "description": "Front camera: a small dark glossy dot right of the speaker slot.",
+          "region": {
+            "x": 0.66,
+            "y": 0.12,
+            "width": 0.04,
+            "height": 0.04,
+            "units": "normalized"
+          },
+          "scale": "micro",
+          "affects": "roughness",
+          "mapsTo": {
+            "type": "materialOverride",
+            "ref": "lens-glass.hotspot"
+          },
+          "evidenceRef": "di-zones/zone-r0c2.png",
+          "confidence": 0.6
+        },
+        {
+          "id": "d-screen-recess",
+          "kind": "seam",
+          "description": "Screen panel sunk slightly below the bezel lip, a thin dark seam at its edge.",
+          "region": {
+            "x": 0.15,
+            "y": 0.1,
+            "width": 0.7,
+            "height": 0.82,
+            "units": "normalized"
+          },
+          "scale": "meso",
+          "affects": "form",
+          "mapsTo": {
+            "type": "localFeature",
+            "ref": "screen.recess-seam"
+          },
+          "evidenceRef": "di-zones/zone-r1c1.png",
+          "confidence": 0.7
+        },
+        {
+          "id": "d-side-band",
+          "kind": "bevel",
+          "description": "Near flank shows as a narrow band about 0.06 x width, darker than the bezel face.",
+          "region": {
+            "x": 0.8,
+            "y": 0.15,
+            "width": 0.1,
+            "height": 0.75,
+            "units": "normalized"
+          },
+          "scale": "meso",
+          "affects": "form",
+          "mapsTo": {
+            "type": "localFeature",
+            "ref": "shell.side-band"
+          },
+          "evidenceRef": "di-zones/zone-r1c2.png",
+          "confidence": 0.6
+        },
+        {
+          "id": "d-screen-field",
+          "kind": "decal",
+          "description": "Warm-white matte screen field holding the app UI (content, replaced by a screenshot texture at runtime).",
+          "region": {
+            "x": 0.15,
+            "y": 0.1,
+            "width": 0.7,
+            "height": 0.82,
+            "units": "normalized"
+          },
+          "scale": "macro",
+          "affects": "albedo",
+          "mapsTo": {
+            "type": "materialOverride",
+            "ref": "screen.content-decal"
+          },
+          "evidenceRef": "di-zones/zone-r1c1.png",
+          "confidence": 0.75
+        },
+        {
+          "id": "d-satin-shell",
+          "kind": "gloss",
+          "description": "Satin response on the shell: broad soft highlight, no mirror reflection.",
+          "region": {
+            "x": 0.1,
+            "y": 0.05,
+            "width": 0.8,
+            "height": 0.4,
+            "units": "normalized"
+          },
+          "scale": "macro",
+          "affects": "roughness",
+          "mapsTo": {
+            "type": "materialOverride",
+            "ref": "shell-satin.broad-highlight"
+          },
+          "evidenceRef": "di-zones/zone-r0c0.png",
+          "confidence": 0.7
+        }
+      ]
+    },
+    "anatomy": {
+      "applies": false,
+      "styleHeads": 0.0,
+      "proportions": {
+        "headUnit": 0.0,
+        "torso": 0.0,
+        "legs": 0.0,
+        "shoulderWidth": 0.0,
+        "hipWidth": 0.0
+      },
+      "pose": {
+        "type": "unassessed",
+        "jointAngles": {}
+      },
+      "faceLandmarks": {
+        "eyeLine": 0.0,
+        "eyeSpacing": 0.0,
+        "noseBase": 0.0,
+        "mouthLine": 0.0,
+        "hairline": 0.0
+      },
+      "features": [],
+      "confidence": 0.0,
+      "note": "Only meaningful when objectClass.primaryDomain is character or hybrid. Set applies=true and fill from forge/stage1_intake/extract_landmarks.py. See grimoire/character/reconstruction.md and grimoire/character/likeness_maximization.md."
+    },
+    "sourceImage": "reference.png"
+  },
+  "qualityContract": {
+    "qualityBar": "moderate",
+    "definitionOfDone": [
+      "From the front three-quarter view the model reads as the reference phone: rounded-rectangle slab at height/width 2.05, corner radius 0.17 x width, a thin uniform bezel and a centred notch with a speaker slot and a camera dot.",
+      "The screen is a separate recessed panel whose material accepts an app screenshot texture without stretching (UVs 0..1 across the visible screen).",
+      "The shell reads as satin charcoal with a soft rim highlight, the screen as a matte warm-white field."
+    ],
+    "minimumSpecDepth": {
+      "macroComponents": 2,
+      "mesoComponents": 3,
+      "microFeatureGroups": 2,
+      "materialLayers": 2,
+      "repetitionSystems": 0,
+      "reviewViewpoints": 3
+    },
+    "featureGroups": [
+      {
+        "id": "overall-silhouette",
+        "name": "Overall silhouette and proportions",
+        "required": true,
+        "qualityCriteria": [
+          "Bounding shape, dominant curves, negative spaces, and scale relationships are explicitly described."
+        ],
+        "evidenceRefs": [
+          "full-object"
+        ],
+        "failureModes": [
+          "model reads as a generic placeholder instead of the reference object",
+          "major proportions are guessed without evidence"
+        ]
+      },
+      {
+        "id": "primary-structure",
+        "name": "Primary structure and hierarchy",
+        "required": true,
+        "qualityCriteria": [
+          "Major parts, joints, seams, contact points, and parent-child relationships are named before code generation."
+        ],
+        "evidenceRefs": [
+          "full-object"
+        ],
+        "failureModes": [
+          "large visible parts are merged into one mesh",
+          "component hierarchy is too shallow for the observed complexity"
+        ]
+      },
+      {
+        "id": "attachment-joint-correctness",
+        "name": "Attachment and joint correctness",
+        "required": true,
+        "qualityCriteria": [
+          "Every visible child appendage, branch, limb, handle, connector, tube, cable, horn, wing, leg, or hinged part has an attachment contract with parent socket, localStart/localEnd, contact type, embed/overlap, and gap tolerance."
+        ],
+        "evidenceRefs": [
+          "full-object"
+        ],
+        "failureModes": [
+          "child part root floats away from the parent",
+          "branch/limb/tube is centered in space instead of pivoting from its root",
+          "parent-child transform mixes world and local coordinates"
+        ]
+      },
+      {
+        "id": "surface-material-response",
+        "name": "Surface material response",
+        "required": true,
+        "qualityCriteria": [
+          "Albedo zones, roughness, normal/bump/displacement intent, cavity dirt, edge wear, and local overrides are specified where visible.",
+          "Important materials define independent albedo, roughness, height/normal, and AO responses instead of reusing one texture for unrelated PBR channels.",
+          "Surface response is decomposed into macro, meso, and micro frequency bands with scale and amplitude tied to object scale."
+        ],
+        "evidenceRefs": [
+          "full-object"
+        ],
+        "failureModes": [
+          "surface looks like flat plastic",
+          "local material variation is missing or not tied to image evidence"
+        ]
+      },
+      {
+        "id": "reference-lookdev",
+        "name": "Reference color, material, and lighting response",
+        "required": true,
+        "qualityCriteria": [
+          "Material-pass names the reference-derived albedo palette, roughness variation, tactile normal/bump/displacement response, and local masks.",
+          "When a source image is available, run reference PBR extraction and require confidence >= 0.7 before treating maps as implementation-ready.",
+          "Lighting-pass names key/fill/rim or environment light, exposure, tone mapping, background, and contact shadow behavior.",
+          "Neutral, grazing-angle, and reference-matched renders prove that surface relief survives relighting and is not painted into albedo."
+        ],
+        "evidenceRefs": [
+          "full-object"
+        ],
+        "failureModes": [
+          "model has acceptable shape but reads as flat shaded or plastic",
+          "colors are a generic average instead of reference-observed local color zones",
+          "lighting is evenly ambient and cannot reproduce the source value range"
+        ]
+      }
+    ],
+    "visualDeltaChecks": [
+      "silhouette and negative-space delta",
+      "component hierarchy depth delta",
+      "repetition density and distribution delta",
+      "material albedo/roughness/normal response delta",
+      "local feature placement and scale delta"
+    ],
+    "antiShallowSpecRules": [
+      "Do not proceed to code if qualityContract.qualityBar is unassessed.",
+      "Do not proceed to code if the spec only contains a root component for a moderate or complex object.",
+      "Do not proceed to code if required featureGroups are not represented by componentTree, materials, or repetitionSystems.",
+      "Do not proceed to code if visible local features are described only in prose and not attached to components/materials/evidenceRefs.",
+      "Do not proceed past structural-pass if attached child parts lack attachment.parentSocket, localStart, localEnd, embedDepth/overlap, and gapTolerance.",
+      "Do not pass material look-dev when albedo is reused as roughness, height, normal, or AO.",
+      "Do not pass material look-dev without macro, meso, and micro surface frequency bands for close-up materials.",
+      "Do not pass reference-fidelity material look-dev from a source image without usable referencePbr maps or an explicit documented limitation.",
+      "Do not patch a spec with extracted PBR maps when extraction confidence is below the target threshold unless the user explicitly accepts lower fidelity.",
+      "Do not place adjacent separate-geometry parts below 0.02 world-unit seam overlap (source: grimoire/build/geometry_patterns.md).",
+      "Do not satisfy raised or recessed relief, fasteners, or grip structure with a map alone when the feature affects form; use geometry or displacement (source: grimoire/build/geometry_patterns.md)."
+    ]
+  },
+  "authoringInstruction": "Fill observed object class, complexity reasoning, featureGroups, visualDeltaChecks, and unknowns before generating or implementing ObjectSculptSpec.",
+  "localSpecSearch": {
+    "collection": "core_3d",
+    "query": "Notched smartphone rounded rectangle extruded thin plate recessed screen panel bezel",
+    "index": {
+      "status": "hit",
+      "reason": "current",
+      "fingerprint": "53d8d61faf97fb7ed231cd55ab6b314f1e5db8bc39e84c0e8cb68810caadfb3e"
+    },
+    "matches": [
+      {
+        "record_id": "core.procedural.thin-solid",
+        "file_path": "grimoire/review/procedural_evidence.md",
+        "heading": "Thin solids",
+        "key_path": null,
+        "score": 13.377246977674,
+        "snippets": [
+          "Use when a plate, board or panel nearly vanishes from the side, or a silhouette check reports a collapsed view. The stock 0.15 collapse ratio describes the whole frame, not a named part. Without part-isolated evidence of a closed solid, matched ..."
+        ],
+        "source_refs": [
+          {
+            "path": "grimoire/review/procedural_evidence.md",
+            "heading": "Thin solids",
+            "key_path": null
+          },
+          {
+            "path": "grimoire/intake/procedural_decisions.md",
+            "heading": "Decision table",
+            "key_path": null
+          },
+          {
+            "path": "forge/stage4_review/diagnose_render_multi_angle.py",
+            "heading": null,
+            "key_path": null
+          }
+        ],
+        "evidence_refs": [
+          {
+            "kind": "source",
+            "ref": "grimoire/review/procedural_evidence.md",
+            "note": "Method section this card summarises."
+          },
+          {
+            "kind": "tool",
+            "ref": "forge/stage4_review/diagnose_render_multi_angle.py",
+            "note": "Executable entry point for frame collapse."
+          },
+          {
+            "kind": "tool",
+            "ref": "forge/stage4_review/turntable_gate.py",
+            "note": "Turntable gate; not a per-part thickness measurement."
+          }
+        ]
+      },
+      {
+        "record_id": "core.construction.plate",
+        "file_path": "grimoire/build/geometry_patterns.md",
+        "heading": "Pick the construction by the cue",
+        "key_path": null,
+        "score": 10.247959336482,
+        "snippets": [
+          "Use shoulder_plate for a convex XY cover with unequal planar corner fillets tangent to the straight sides. Extrude profile2D with offset elliptical holes so an oblong vent has real cut walls, not a dark patch. A non-elliptical slot needs a ..."
+        ],
+        "source_refs": [
+          {
+            "path": "grimoire/build/geometry_patterns.md",
+            "heading": "Pick the construction by the cue",
+            "key_path": null
+          },
+          {
+            "path": "grimoire/build/detail_construction.md",
+            "heading": "Author a kitchen timer in local units",
+            "key_path": null
+          },
+          {
+            "path": "grimoire/build/detail_construction.md",
+            "heading": "Build the finish and prove it on the emitted part",
+            "key_path": null
+          }
+        ],
+        "evidence_refs": [
+          {
+            "kind": "source",
+            "ref": "grimoire/build/geometry_patterns.md"
+          },
+          {
+            "kind": "source",
+            "ref": "grimoire/build/detail_construction.md"
+          }
+        ]
+      },
+      {
+        "record_id": "core.shader-mapping-capsulegeometry-rounded-edge-components",
+        "file_path": "docs/raw/img2threejs-skill-dataset.json",
+        "heading": null,
+        "key_path": "categories.rendering_shader_mapping[6]",
+        "score": 4.897401770067,
+        "snippets": [
+          "Maps to components with hemispherical rounded ends. \u00c1nh x\u1ea1 t\u1edbi c\u00e1c b\u1ed9 ph\u1eadn c\u00f3 \u0111\u1ea7u bo tr\u00f2n d\u1ea1ng b\u00e1n c\u1ea7u. Recognition cues: Rod-like part with distinctly rounded (not flat-cut) ends, e.g. a knife spine or a safety lever D\u1ea5u hi\u1ec7u nh\u1eadn di\u1ec7n: B\u1ed9 ph\u1eadn ..."
+        ],
+        "source_refs": [
+          {
+            "path": "docs/raw/img2threejs-skill-dataset.json",
+            "heading": null,
+            "key_path": "categories.rendering_shader_mapping[6]"
+          }
+        ],
+        "evidence_refs": [
+          {
+            "kind": "source",
+            "ref": "docs/raw/img2threejs-skill-dataset.json",
+            "note": "img2threejs NotebookLM research distillation"
+          }
+        ]
+      }
+    ]
+  }
+}

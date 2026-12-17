@@ -1,0 +1,85 @@
+{
+  "ok": true,
+  "verdict": "pass",
+  "confidence": 0.86,
+  "estimatedFidelity": 0.86,
+  "targetThreshold": 0.7,
+  "materialId": "shell-satin",
+  "sourceImage": "/home/user/krna-portfolio/art/3d/phone/material-crops/shell.png",
+  "outDir": "/home/user/krna-portfolio/art/3d/phone/material-evidence/shell-satin",
+  "palette": [
+    "#E39387",
+    "#463237",
+    "#DA9D93",
+    "#644241",
+    "#AE7D75"
+  ],
+  "maps": {
+    "albedo": {
+      "path": "/home/user/krna-portfolio/art/3d/phone/material-evidence/shell-satin/shell-satin_albedo.png",
+      "url": "shell-satin_albedo.png",
+      "channel": "albedo",
+      "source": "reference-pixel-extraction"
+    },
+    "roughness": {
+      "path": "/home/user/krna-portfolio/art/3d/phone/material-evidence/shell-satin/shell-satin_roughness.png",
+      "url": "shell-satin_roughness.png",
+      "channel": "roughness",
+      "source": "reference-pixel-extraction"
+    },
+    "height": {
+      "path": "/home/user/krna-portfolio/art/3d/phone/material-evidence/shell-satin/shell-satin_height.png",
+      "url": "shell-satin_height.png",
+      "channel": "height",
+      "source": "reference-pixel-extraction"
+    },
+    "normal": {
+      "path": "/home/user/krna-portfolio/art/3d/phone/material-evidence/shell-satin/shell-satin_normal.png",
+      "url": "shell-satin_normal.png",
+      "channel": "normal",
+      "source": "reference-pixel-extraction"
+    },
+    "ao": {
+      "path": "/home/user/krna-portfolio/art/3d/phone/material-evidence/shell-satin/shell-satin_ao.png",
+      "url": "shell-satin_ao.png",
+      "channel": "ao",
+      "source": "reference-pixel-extraction"
+    }
+  },
+  "diagnostics": {
+    "sourceWidth": 4,
+    "sourceHeight": 40,
+    "mapSize": 1024,
+    "cropBBoxPixels": {
+      "x": 0,
+      "y": 1,
+      "width": 4,
+      "height": 39
+    },
+    "mask": {
+      "backgroundColor": "#DE8F84",
+      "backgroundNoise": 156.231,
+      "transparentPixelFraction": 0.0,
+      "foregroundCoverage": 0.5625
+    },
+    "mapStats": {
+      "valueRange": 0.4906,
+      "heightP90Gradient": 0.03297,
+      "roughnessBase": 0.681,
+      "roughnessVariation": 0.054,
+      "normalStrength": 0.195,
+      "blurRadius": 21
+    },
+    "palette": [
+      "#E39387",
+      "#463237",
+      "#DA9D93",
+      "#644241",
+      "#AE7D75"
+    ]
+  },
+  "warnings": [
+    "single-image inverse rendering cannot prove true physical PBR; confidence is capped"
+  ],
+  "limitation": "single-image PBR extraction is an estimate; 70%+ extraction confidence still needs render screenshot review"
+}

@@ -1,0 +1,6 @@
+[
+ {"id":"overall-silhouette","score":0.88,"notes":"Rounded slab, 2.05 aspect and 0.17 corner radius match; IoU 0.956 at the fitted pose."},
+ {"id":"bezel-and-screen","score":0.55,"notes":"Blockout clay: the recessed screen exists but the bezel ring does not read without materials."},
+ {"id":"notch-system","score":0.72,"notes":"Notch, speaker slot and lens in place; the notch edge is faint in flat clay."},
+ {"id":"reference-material-system","score":0.3,"notes":"Not in scope for blockout (neutral clay)."}
+]

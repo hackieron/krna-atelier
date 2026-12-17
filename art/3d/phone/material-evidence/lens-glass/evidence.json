@@ -1,0 +1,83 @@
+{
+  "ok": true,
+  "verdict": "pass",
+  "confidence": 0.727,
+  "estimatedFidelity": 0.727,
+  "targetThreshold": 0.7,
+  "materialId": "lens-glass",
+  "sourceImage": "/home/user/krna-portfolio/art/3d/phone/material-crops/lens.png",
+  "outDir": "/home/user/krna-portfolio/art/3d/phone/material-evidence/lens-glass",
+  "palette": [
+    "#32323D",
+    "#43444F",
+    "#2C2C37"
+  ],
+  "maps": {
+    "albedo": {
+      "path": "/home/user/krna-portfolio/art/3d/phone/material-evidence/lens-glass/lens-glass_albedo.png",
+      "url": "lens-glass_albedo.png",
+      "channel": "albedo",
+      "source": "reference-pixel-extraction"
+    },
+    "roughness": {
+      "path": "/home/user/krna-portfolio/art/3d/phone/material-evidence/lens-glass/lens-glass_roughness.png",
+      "url": "lens-glass_roughness.png",
+      "channel": "roughness",
+      "source": "reference-pixel-extraction"
+    },
+    "height": {
+      "path": "/home/user/krna-portfolio/art/3d/phone/material-evidence/lens-glass/lens-glass_height.png",
+      "url": "lens-glass_height.png",
+      "channel": "height",
+      "source": "reference-pixel-extraction"
+    },
+    "normal": {
+      "path": "/home/user/krna-portfolio/art/3d/phone/material-evidence/lens-glass/lens-glass_normal.png",
+      "url": "lens-glass_normal.png",
+      "channel": "normal",
+      "source": "reference-pixel-extraction"
+    },
+    "ao": {
+      "path": "/home/user/krna-portfolio/art/3d/phone/material-evidence/lens-glass/lens-glass_ao.png",
+      "url": "lens-glass_ao.png",
+      "channel": "ao",
+      "source": "reference-pixel-extraction"
+    }
+  },
+  "diagnostics": {
+    "sourceWidth": 5,
+    "sourceHeight": 5,
+    "mapSize": 1024,
+    "cropBBoxPixels": {
+      "x": 0,
+      "y": 1,
+      "width": 4,
+      "height": 4
+    },
+    "mask": {
+      "backgroundColor": "#5D5D67",
+      "backgroundNoise": 5.385,
+      "transparentPixelFraction": 0.0,
+      "foregroundCoverage": 0.16
+    },
+    "mapStats": {
+      "valueRange": 0.0933,
+      "heightP90Gradient": 0.0,
+      "roughnessBase": 0.68,
+      "roughnessVariation": 0.05,
+      "normalStrength": 0.156,
+      "blurRadius": 21
+    },
+    "palette": [
+      "#32323D",
+      "#43444F",
+      "#2C2C37"
+    ]
+  },
+  "warnings": [
+    "single-image inverse rendering cannot prove true physical PBR; confidence is capped",
+    "low value range weakens height/roughness inference",
+    "low high-frequency detail weakens normal/roughness inference"
+  ],
+  "limitation": "single-image PBR extraction is an estimate; 70%+ extraction confidence still needs render screenshot review"
+}
