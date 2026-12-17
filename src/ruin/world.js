@@ -24,8 +24,52 @@ import { stoneMaterials, loadFonts } from "./materials.js";
 import { Kit, EYE } from "./corridor.js";
 import { makeTorch } from "./torch.js";
 import { motes, bursts, flicker } from "./fire.js";
-import { makeSky, makeStarText } from "./sky.js";
-import { buildPath } from "./path.js";
+import { makeSky, makeStarSign } from "./sky.js";
+import { buildPath, COLOURS as chamberColours } from "./path.js";
+import { loadModels, cloneWithMaterials, materialsNamed } from "./models.js";
+import { makeDrone } from "./drone.js";
+
+// A holo-glyph: a small floating rune drawn once per shape on a canvas.
+const GLYPHS = [];
+function glyphTexture(k) {
+  if (GLYPHS[k]) return GLYPHS[k];
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const g = c.getContext("2d");
+  g.strokeStyle = "#fff";
+  g.fillStyle = "#fff";
+  g.lineWidth = 5;
+  g.lineCap = "round";
+  g.beginPath();
+  g.arc(64, 64, 52, 0, Math.PI * 2);
+  g.stroke();
+  g.lineWidth = 2;
+  g.beginPath();
+  g.arc(64, 64, 42, 0.3, Math.PI * 1.6);
+  g.stroke();
+  let seed = k * 977 + 13;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  g.lineWidth = 6;
+  g.beginPath();
+  g.moveTo(64, 26);
+  g.lineTo(64, 102);
+  for (let i = 0; i < 3; i++) {
+    const y = 36 + rnd() * 56;
+    const dir = rnd() > 0.5 ? 1 : -1;
+    g.moveTo(64, y);
+    g.lineTo(64 + dir * (14 + rnd() * 16), y + (rnd() - 0.5) * 26);
+  }
+  g.stroke();
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + rnd();
+    g.beginPath();
+    g.arc(64 + Math.cos(a) * 52, 64 + Math.sin(a) * 52, 4, 0, Math.PI * 2);
+    g.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  GLYPHS[k] = t;
+  return t;
+}
 
 const DEG = Math.PI / 180;
 
@@ -83,25 +127,95 @@ export async function createWorld({ canvas, sound, reduced = false, onProgress =
   onProgress(0.05);
   await loadFonts();
   const mats = await stoneMaterials(renderer);
+  const models = await loadModels(renderer);
   onProgress(0.15);
 
   const kit = new Kit(scene, mats);
   const readables = [];
+  const glyphs = [];
+  const updaters = [];
   const braziers = [];
   const dust = bursts(600);
   scene.add(dust);
   const shakeState = { amp: 0, until: 0, dur: 1 };
   let clock = 0;
-  let starText = null;
+  let starSign = null;
+  let drone = null;
+  let exitBeam = null;
   const ctx = {
     scene,
     kit,
     mats,
     stone: mats.images,
     sound,
+    models,
+    updaters,
+    colour: null,
+    // something the visitor can click. In a chamber with technology it gets
+    // a holo-glyph floating at its top corner, and glows in the chamber's
+    // colour when hovered.
     readable(mesh, id, material, extra = {}) {
-      mesh.userData.read = { id, material, extra };
+      let glyph = null;
+      const colour = ctx.colour;
+      if (colour != null && extra.glyph !== false) {
+        mesh.geometry.computeBoundingBox();
+        const b = mesh.geometry.boundingBox;
+        glyph = new THREE.Sprite(
+          new THREE.SpriteMaterial({ map: glyphTexture(readables.length % 5), color: new THREE.Color(colour).multiplyScalar(1.6), transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false }),
+        );
+        glyph.scale.setScalar(0.24);
+        glyph.position.set(b.max.x + 0.2, b.max.y - 0.2, b.max.z);
+        glyph.userData.seed = Math.random() * 10;
+        mesh.add(glyph);
+        glyphs.push(glyph);
+      }
+      if (colour != null && material?.emissive) material.emissive.set(colour);
+      mesh.userData.read = { id, material, extra, glyph };
       readables.push(mesh);
+    },
+    // the laser grid that scans a room before a trap goes off: a wall of
+    // light lines swept down the room and a floor of them swept from the
+    // ceiling down
+    scan(colour, { x0, x1, z0, z1, h }) {
+      if (reduced) return;
+      sound.scan();
+      const make = (w, hgt, cells) =>
+        new THREE.ShaderMaterial({
+          uniforms: { uColour: { value: new THREE.Color(colour) }, uOpacity: { value: 0 }, uCells: { value: new THREE.Vector2(...cells) } },
+          vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+          fragmentShader: `
+            uniform vec3 uColour; uniform float uOpacity; uniform vec2 uCells; varying vec2 vUv;
+            void main() {
+              vec2 g = abs(fract(vUv * uCells) - 0.5);
+              float line = max(smoothstep(0.47, 0.5, g.x), smoothstep(0.47, 0.5, g.y));
+              vec2 e = min(vUv, 1.0 - vUv);
+              float a = (line * 0.9 + 0.05) * uOpacity * smoothstep(0.0, 0.04, min(e.x, e.y));
+              gl_FragColor = vec4(uColour * a * 2.5, a);
+            }`,
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          side: THREE.DoubleSide,
+          fog: false,
+          toneMapped: false,
+        });
+      const wallMat = make(x1 - x0, h, [Math.round((x1 - x0) * 2.5), Math.round(h * 2.5)]);
+      const wall = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, h), wallMat);
+      wall.position.set((x0 + x1) / 2, h / 2, z0);
+      const floorMat = make(x1 - x0, z0 - z1, [Math.round((x1 - x0) * 2.5), Math.round((z0 - z1) * 2.5)]);
+      const sheet = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z0 - z1), floorMat);
+      sheet.rotation.x = -Math.PI / 2;
+      sheet.position.set((x0 + x1) / 2, h, (z0 + z1) / 2);
+      scene.add(wall, sheet);
+      const tl = gsap.timeline({ onComplete: () => scene.remove(wall, sheet) });
+      tl.to(wallMat.uniforms.uOpacity, { value: 0.85, duration: 0.2 }, 0);
+      tl.to(wall.position, { z: z1, duration: 1.1, ease: "sine.inOut" }, 0);
+      tl.to(wall.position, { z: z0, duration: 0.9, ease: "sine.inOut" }, 1.1);
+      tl.to(wallMat.uniforms.uOpacity, { value: 0, duration: 0.3 }, 1.7);
+      tl.to(floorMat.uniforms.uOpacity, { value: 0.55, duration: 0.2 }, 0.3);
+      tl.to(sheet.position, { y: 0.05, duration: 1.4, ease: "sine.in" }, 0.3);
+      tl.to(floorMat.uniforms.uOpacity, { value: 0, duration: 0.3 }, 1.5);
+      return tl;
     },
     lit(b, level = 1) {
       b.level = level;
@@ -118,32 +232,67 @@ export async function createWorld({ canvas, sound, reduced = false, onProgress =
     burst(at, opts) {
       dust.userData.burst(at, opts);
     },
+    // the ending: the stars gather into the words, then the drone lands on
+    // the projector and its beam snaps a hologram of them over the stars
     stars(instant) {
-      if (!starText) return;
-      starText.visible = true;
-      const u = starText.material.uniforms.uProgress;
-      if (instant || reduced) u.value = 1;
-      else {
-        sound.chime();
-        gsap.to(u, { value: 1, duration: 5, ease: "power1.inOut" });
-      }
-      onStars();
+      if (!starSign) return;
+      starSign.group.visible = true;
+      const tl = gsap.timeline();
+      const st = starSign.material.uniforms;
+      tl.to(st.uProgress, { value: 1, duration: 4.5, ease: "power1.inOut", onStart: () => sound.chime() }, 0);
+      tl.to(sky.material.uniforms.uVeil, { value: 1, duration: 3 }, 0.5);
+      tl.to(starSign.lines, { opacity: 0.3, duration: 1.5 }, 3.2);
+      tl.call(onStars, null, 3.6);
+      tl.to(drone.state, { land: 1, duration: 1.6, ease: "power2.inOut" }, 4.3);
+      tl.to(exitBeam.material, { opacity: 0.4, duration: 0.25, onStart: () => sound.shimmer() }, 5.6);
+      tl.to(starSign.sign.uniforms.uPower, { value: 1, duration: 1.3, ease: "power2.out" }, 5.7);
+      tl.to(st.uFade, { value: 0, duration: 1.6 }, 5.9);
+      tl.to(starSign.lines, { opacity: 0.12, duration: 1.6 }, 5.9);
+      tl.to(exitBeam.material, { opacity: 0.16, duration: 1.2 }, 6.4);
+      if (instant || reduced) tl.progress(1);
     },
   };
 
   const { steps, chambers, triggers } = await buildPath(ctx, (p) => onProgress(0.15 + p * 0.75));
   const fired = new Set();
 
+  // the ending's pieces: the sign in the sky, the projector on the ruin's
+  // top just ahead of the last step, and the beam between them
   const end = steps.at(-1);
-  starText = makeStarText(new THREE.Vector3(end.x, end.y, end.z));
-  scene.add(starText);
+  const endEye = new THREE.Vector3(end.x, end.y, end.z);
+  starSign = makeStarSign();
+  scene.add(starSign.group);
+  const base = cloneWithMaterials(models.base);
+  base.position.set(end.x, end.y - EYE, end.z - 9);
+  scene.add(base);
+  for (const m of materialsNamed(base, "Glow")) {
+    m.emissive.set(0xdfe8ff);
+    m.emissiveIntensity = 2.5;
+  }
+  const beamFrom = base.position.clone().add(new THREE.Vector3(0, 0.62, 0));
+  exitBeam = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.03, 0.03, 1, 8, 1, true).translate(0, 0.5, 0),
+    new THREE.MeshBasicMaterial({ color: 0xcfe2ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false }),
+  );
+  scene.add(exitBeam);
+  const aimBeam = () => {
+    const to = starSign.group.position.clone().sub(beamFrom);
+    exitBeam.position.copy(beamFrom);
+    exitBeam.scale.set(1 + to.length() * 0.01, to.length(), 1 + to.length() * 0.01);
+    exitBeam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.normalize());
+    sky.material.uniforms.uVeilDir.value.copy(starSign.dir);
+  };
+
+  drone = makeDrone(models.drone);
+  scene.add(drone.group);
+  drone.land(beamFrom.clone().add(new THREE.Vector3(0, 0.45, 0)));
 
   const torch = makeTorch();
   camera.add(torch.rig);
   scene.add(torch.sparks);
   const air = motes(coarse ? 200 : 380);
   scene.add(air);
-  const pointsMats = [torch.sparks.material, air.material, dust.material, starText.material];
+  const pointsMats = [torch.sparks.material, air.material, dust.material, starSign.material];
 
   // --- post-processing -----------------------------------------------------
   let portrait = false;
@@ -179,9 +328,9 @@ export async function createWorld({ canvas, sound, reduced = false, onProgress =
       bloom.resolution.set((w * dpr) / 2, (h * dpr) / 2);
     }
     for (const m of pointsMats) m.uniforms.uScale.value = h * dpr;
-    // keep the star writing inside a narrow screen
-    const fit = Math.min(1, (w / h) * 1.15);
-    starText.scale.setScalar(fit);
+    // the star sign squares up to the last view, sized to this screen
+    starSign.fit(endEye, end.pitch * DEG, camera.fov, camera.aspect);
+    aimBeam();
     // on a narrow (portrait) screen the torch is smaller and further down, and
     // the camera stands a little further back, so a tablet still fits across
     portrait = w / h < 0.8;
@@ -276,9 +425,20 @@ export async function createWorld({ canvas, sound, reduced = false, onProgress =
   }
   function setHover(obj) {
     if (obj === hovered) return;
-    if (hovered) gsap.to(hovered.userData.read.material, { emissiveIntensity: 0, duration: 0.3 });
+    const glyph = (o, on) => {
+      const g = o?.userData.read.glyph;
+      if (g) gsap.to(g.material, { opacity: on ? 1 : 0.55, duration: 0.3 });
+      if (g) gsap.to(g.scale, { x: on ? 0.32 : 0.24, y: on ? 0.32 : 0.24, duration: 0.3 });
+    };
+    if (hovered) {
+      gsap.to(hovered.userData.read.material, { emissiveIntensity: 0, duration: 0.3 });
+      glyph(hovered, false);
+    }
     hovered = obj;
-    if (hovered) gsap.to(hovered.userData.read.material, { emissiveIntensity: 0.07, duration: 0.3 });
+    if (hovered) {
+      gsap.to(hovered.userData.read.material, { emissiveIntensity: 0.07, duration: 0.3 });
+      glyph(hovered, true);
+    }
     canvas.style.cursor = hovered ? "pointer" : "";
   }
 
@@ -313,8 +473,10 @@ export async function createWorld({ canvas, sound, reduced = false, onProgress =
     }
 
     // look: the pointer's offset, eased
-    look.yaw += (look.ty + look.drag - look.yaw) * Math.min(1, dt * 4);
-    look.pitch += (look.tp - look.pitch) * Math.min(1, dt * 4);
+    // under the stars the eyes hold steady, so the words don't skew
+    const steady = steps[index].stars ? 0.2 : 1;
+    look.yaw += ((look.ty + look.drag) * steady - look.yaw) * Math.min(1, dt * 4);
+    look.pitch += (look.tp * steady - look.pitch) * Math.min(1, dt * 4);
 
     // shake
     let sx = 0;
@@ -354,6 +516,22 @@ export async function createWorld({ canvas, sound, reduced = false, onProgress =
     sky.material.uniforms.uTime.value = t;
 
     for (const f of kit.flames) f.userData.update(t);
+    mats.techUniforms.uTime.value = t;
+    mats.techUniforms.uCamZ.value = camera.position.z;
+    const info = { index, step: steps[index], camera };
+    for (const u of updaters) u(t, dt, info);
+    for (const g of glyphs) {
+      g.material.rotation = t * 0.4 + g.userData.seed;
+      g.position.y += Math.sin(t * 1.5 + g.userData.seed) * 0.0006;
+    }
+    // the drone wakes in the first tunnel and takes each chamber's colour
+    if (index >= 3 && drone.state.awake === 0) {
+      drone.wake();
+      gsap.to(drone.state, { awake: 1, duration: reduced ? 0 : 1.2, ease: "back.out(1.6)", onStart: () => sound.drone() });
+    }
+    drone.tint(chamberColours[steps[index].chamber]);
+    drone.update(t, dt, camera);
+    starSign.update(t);
     for (const b of braziers) {
       const l = Math.min(1, b.level);
       b.flame.userData.power(l);
@@ -362,7 +540,6 @@ export async function createWorld({ canvas, sound, reduced = false, onProgress =
     }
     air.userData.update(t, camera, torchPos);
     dust.userData.update(dt);
-    starText.material.uniforms.uTime.value = t;
     sound.update(dt, outside, Math.min(1, index / steps.length), torch.power);
 
     if (composer) {

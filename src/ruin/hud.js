@@ -54,21 +54,66 @@ export function makeHud(world) {
     }, 2600);
   }
 
+  // a hologram's screens, one at a time, with its chapter and caption
+  let gallery = null;
+  function galleryShow(i) {
+    const { holo } = gallery;
+    const n = holo.shots.length;
+    gallery.i = ((i % n) + n) % n;
+    const s = holo.shots[gallery.i];
+    gallery.img.src = s.src;
+    gallery.img.alt = s.caption;
+    gallery.chapter.textContent = `${s.chapter} · ${gallery.i + 1} of ${n}`;
+    gallery.caption.textContent = s.caption;
+  }
+  function openGallery(holo) {
+    const h = document.createElement("h2");
+    h.id = "ruin-card-title";
+    h.textContent = holo.project.title;
+    const fig = document.createElement("figure");
+    fig.className = "ruin-gallery";
+    const img = document.createElement("img");
+    const chapter = document.createElement("p");
+    chapter.className = "ruin-meta";
+    const caption = document.createElement("figcaption");
+    const nav = document.createElement("div");
+    nav.className = "ruin-gallery__nav";
+    const prev = document.createElement("button");
+    const next = document.createElement("button");
+    prev.type = next.type = "button";
+    prev.textContent = "← Previous";
+    next.textContent = "Next →";
+    prev.addEventListener("click", () => galleryShow(gallery.i - 1));
+    next.addEventListener("click", () => galleryShow(gallery.i + 1));
+    nav.append(prev, next);
+    fig.append(img, chapter, caption, nav);
+    cardBody.append(h, fig);
+    gallery = { holo, img, chapter, caption, i: 0 };
+    galleryShow(holo.index);
+  }
+  card.addEventListener("keydown", (e) => {
+    if (!gallery) return;
+    if (e.key === "ArrowRight") galleryShow(gallery.i + 1);
+    else if (e.key === "ArrowLeft") galleryShow(gallery.i - 1);
+  });
+  let sx = null;
+  card.addEventListener("touchstart", (e) => (sx = e.touches[0].clientX), { passive: true });
+  card.addEventListener("touchend", (e) => {
+    if (!gallery || sx == null) return;
+    const dx = e.changedTouches[0].clientX - sx;
+    if (Math.abs(dx) > 40) galleryShow(gallery.i + (dx < 0 ? 1 : -1));
+    sx = null;
+  });
+  card.addEventListener("close", () => (gallery = null));
+
   function read(hit) {
     if (!hit) return;
+    // a projector's plate or base: power it up rather than read
+    if (hit.action) return hit.action();
+    if (hit.gallery && !hit.gallery.on) return hit.gallery.power();
     cardBody.replaceChildren();
-    if (hit.id.startsWith("fresco:")) {
-      const fig = document.createElement("figure");
-      const img = document.createElement("img");
-      img.src = hit.src;
-      img.alt = hit.caption;
-      const cap = document.createElement("figcaption");
-      cap.textContent = `${hit.title}: ${hit.caption}`;
-      fig.append(img, cap);
-      const h = document.createElement("h2");
-      h.id = "ruin-card-title";
-      h.textContent = hit.title;
-      cardBody.append(h, fig);
+    if (hit.gallery) {
+      openGallery(hit.gallery);
     } else {
       const src = document.getElementById(hit.id);
       if (!src) return;

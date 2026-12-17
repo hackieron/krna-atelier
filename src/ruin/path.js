@@ -6,6 +6,7 @@
 // `sky` (how much of the open sky lights it, 0 underground), an optional
 // `hint` for the HUD, and the chamber it belongs to. A chamber can hang a
 // trigger on one of its steps: the trap that goes off when you arrive there.
+import { workflow } from "@/data.js";
 import { EYE } from "./corridor.js";
 import * as threshold from "./chambers/threshold.js";
 import * as tablets from "./chambers/tablets.js";
@@ -18,6 +19,13 @@ import * as exit from "./chambers/exit.js";
 const ORDER = [threshold, tablets, service, works, tools, shrine, exit];
 const TUNNELS = [0, 9, 6, 6, 6, 6, 4]; // the tunnel before each chamber
 
+// The colour each chamber's lost technology glows in (the circuit veins in its
+// walls, the conduits in the tunnel that leads to it, its runes and
+// holo-glyphs): none at the door, gold for who I am, red for the work
+// history's traps, cyan for the holograms, green for the stack, the five
+// assistants' own colours in the Shrine, starlight on the way out.
+export const COLOURS = [null, 0xffb43a, 0xff2a3a, 0x22e8ff, 0x3dff8a, 0xb48cff, 0xdfe8ff];
+
 export async function buildPath(ctx, onProgress = () => {}) {
   const steps = [];
   const chambers = [];
@@ -25,6 +33,15 @@ export async function buildPath(ctx, onProgress = () => {}) {
   let z = 0;
   for (const [i, mod] of ORDER.entries()) {
     const tunnel = TUNNELS[i];
+    const colour = COLOURS[i];
+    ctx.colour = colour;
+    ctx.kit.glow = colour;
+    if (colour == null) ctx.kit.mats = ctx.mats;
+    else if (mod === shrine) {
+      // the Shrine's veins run through its five assistants' colours, knight by knight
+      const ramp = { colours: workflow.steps.slice(0, 5).map((a) => a.accent), z0: z - tunnel - 4.2, z1: z - tunnel - 12.6 };
+      ctx.kit.mats = { ...ctx.mats, ashlar: ctx.mats.tech(0xffffff, { ramp, strength: 1.4 }) };
+    } else ctx.kit.mats = { ...ctx.mats, ashlar: ctx.mats.tech(colour, { strength: mod === exit ? 0.6 : 1.0 }) };
     if (tunnel) {
       ctx.kit.corridor(z, z - tunnel);
       const n = Math.max(1, Math.round(tunnel / 3));

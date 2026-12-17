@@ -213,3 +213,15 @@ body:not(.is-walking) .ruin-hud, body:not(.is-walking) .ruin-rail, body:not(.is-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+/* the hologram gallery in the reading card */
+.ruin-gallery img { display: block; margin: 0 auto; max-height: 50vh; border-radius: 22px; }
+.ruin-gallery .ruin-meta { margin: 16px 0 0; text-align: center; }
+.ruin-gallery figcaption { margin-top: 4px; text-align: center; }
+.ruin-gallery__nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; }
+.ruin-gallery__nav button {
+  min-height: 44px; padding: 0 18px; cursor: pointer; border: 1px solid rgba(90, 50, 20, 0.4); background: rgba(255, 250, 235, 0.4);
+  font-family: var(--title); font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: #4a2a12;
+  transition: background 0.3s;
+}
+.ruin-gallery__nav button:hover { background: rgba(255, 250, 235, 0.8); }
