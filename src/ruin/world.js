@@ -5,7 +5,7 @@
 // is still up, and hands back a small API the HUD and the controls drive:
 // step(), go(), look(), pointer(), click(), ignite().
 //
-// Moving is a tween of the camera's pose from one step to the next, with a
+// Moving is a walk along the path through every step at one steady pace, with a
 // footfall rhythm on top (head bob, a little roll, the torch swinging) and
 // the pointer's look added after. Arriving on a step with a trap springs it.
 //
@@ -284,7 +284,7 @@ export async function createWorld({ canvas, sound, reduced = false, onProgress =
   };
 
   drone = makeDrone(models.drone);
-  scene.add(drone.group);
+  scene.add(drone.group, ...drone.extras);
   drone.land(beamFrom.clone().add(new THREE.Vector3(0, 0.45, 0)));
 
   const torch = makeTorch();
@@ -342,62 +342,83 @@ export async function createWorld({ canvas, sound, reduced = false, onProgress =
   addEventListener("resize", resize);
 
   // --- the walk ------------------------------------------------------------
-  const first = steps[0];
-  const pose = { x: first.x, y: first.y, z: first.z, yaw: first.yaw * DEG, pitch: first.pitch * DEG, sky: first.sky };
-  const walk = { p: 0, falls: 0, lastFall: -1, dist: 0 };
+  // The steps lie along one path, measured in "paces": a segment's length is
+  // the distance walked, or for a turn on the spot the turn itself, so that
+  // every step takes time in proportion to what it asks of you. The visitor
+  // asks for steps (`step(dir)`), which moves a target a step or two ahead;
+  // the camera walks the path towards it at one steady speed, speeding up
+  // from rest and slowing only where it will stop, so steps asked for in a
+  // row run together into one walk. Each step passed on the way counts as
+  // arrived at (its trap fires, the HUD hears of it).
+  const WALK = 2.3; // paces a second
+  const ACCEL = 3.6;
+  const LEAD = 2; // how many steps ahead the visitor may ask for
+  const yawOf = (st) => st.yaw * DEG;
+  const arc = [0];
+  for (let i = 1; i < steps.length; i++) {
+    const a0 = steps[i - 1];
+    const a1 = steps[i];
+    const dist = Math.hypot(a1.x - a0.x, a1.y - a0.y, a1.z - a0.z);
+    let dy = yawOf(a1) - yawOf(a0);
+    dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    const turn = Math.abs(dy) * 1.15 + Math.abs(a1.pitch - a0.pitch) * DEG * 0.6;
+    arc.push(arc[i - 1] + Math.max(dist, turn, 0.4));
+  }
+
+  // the pose at a distance `d` along the path
+  function poseAt(d, out) {
+    let i = 0;
+    while (i < steps.length - 2 && arc[i + 1] <= d) i++;
+    const a0 = steps[i];
+    const a1 = steps[Math.min(i + 1, steps.length - 1)];
+    const span = arc[i + 1] - arc[i] || 1;
+    const k = Math.max(0, Math.min(1, (d - arc[i]) / span));
+    const e = k * k * (3 - 2 * k) * 0.35 + k * 0.65; // a touch of ease at each corner
+    let dy = yawOf(a1) - yawOf(a0);
+    dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    out.x = a0.x + (a1.x - a0.x) * e;
+    out.y = a0.y + (a1.y - a0.y) * e;
+    out.z = a0.z + (a1.z - a0.z) * e;
+    out.yaw = yawOf(a0) + dy * e;
+    out.pitch = (a0.pitch + (a1.pitch - a0.pitch) * e) * DEG;
+    out.sky = a0.sky + (a1.sky - a0.sky) * e;
+    return out;
+  }
+
+  const pose = poseAt(0, {});
+  const target = poseAt(0, {});
+  const walk = { d: 0, v: 0, phase: 0, lastFall: 0 };
   const look = { yaw: 0, pitch: 0, ty: 0, tp: 0, drag: 0 };
   let index = 0;
-  let moving = false;
-  let queued = 0;
-  let tween = null;
+  let goal = 0;
+  let unwrapped = pose.yaw;
 
   function arrive(i) {
     index = i;
-    moving = false;
-    walk.p = 0;
     const fire = triggers.get(i);
     if (fire && !fired.has(i)) {
       fired.add(i);
       fire(reduced);
     }
     onStep(i, steps[i]);
-    if (queued) {
-      const d = queued;
-      queued = 0;
-      step(d);
-    }
-  }
-
-  function moveTo(i, instant = false) {
-    const s = steps[i];
-    let yaw = s.yaw * DEG;
-    while (yaw - pose.yaw > Math.PI) yaw -= Math.PI * 2;
-    while (yaw - pose.yaw < -Math.PI) yaw += Math.PI * 2;
-    const dist = Math.hypot(s.x - pose.x, s.z - pose.z, s.y - pose.y);
-    tween?.kill();
-    gsap.to(torch.rig.userData, { lower: s.stars ? 1 : 0, duration: instant || reduced ? 0 : 1.6, ease: "power2.inOut" });
-    if (instant || reduced) {
-      Object.assign(pose, { x: s.x, y: s.y, z: s.z, yaw, pitch: s.pitch * DEG, sky: s.sky });
-      arrive(i);
-      return;
-    }
-    moving = true;
-    walk.dist = dist;
-    walk.falls = Math.max(1, Math.round(dist / 0.75));
-    walk.lastFall = -1;
-    const duration = Math.min(2.2, Math.max(0.75, 0.45 + dist * 0.32));
-    tween = gsap.timeline({ onComplete: () => arrive(i) });
-    tween.to(pose, { x: s.x, y: s.y, z: s.z, yaw, pitch: s.pitch * DEG, sky: s.sky, duration, ease: "power1.inOut" }, 0);
-    tween.fromTo(walk, { p: 0 }, { p: 1, duration, ease: "none" }, 0);
+    gsap.to(torch.rig.userData, { lower: steps[i].stars ? 1 : 0, duration: reduced ? 0 : 1.6, ease: "power2.inOut" });
   }
 
   function step(dir) {
-    if (moving) {
-      queued = dir;
-      return;
-    }
-    const next = Math.max(0, Math.min(steps.length - 1, index + dir));
-    if (next !== index) moveTo(next);
+    const next = Math.max(0, Math.min(steps.length - 1, goal + dir));
+    // no further than LEAD steps ahead of where the visitor stands
+    if (Math.abs(next - index) > LEAD) return;
+    goal = next;
+    if (reduced) jumpTo(goal);
+  }
+
+  function jumpTo(i) {
+    walk.d = arc[i];
+    walk.v = 0;
+    goal = i;
+    poseAt(walk.d, pose);
+    unwrapped = pose.yaw;
+    if (i !== index) arrive(i);
   }
 
   // jump to a step (from the rail): every trap before it goes off at once
@@ -408,8 +429,61 @@ export async function createWorld({ canvas, sound, reduced = false, onProgress =
         fire(true);
       }
     }
-    queued = 0;
-    moveTo(i, true);
+    jumpTo(i);
+    onStep(i, steps[i]);
+  }
+
+  // one frame of walking: returns the head bob and roll
+  function walkFrame(dt) {
+    const end = arc[goal];
+    const left = end - walk.d;
+    const dir = Math.sign(left);
+    if (dir === 0 || Math.abs(left) < 1e-4) {
+      walk.v = 0;
+      walk.d = end;
+    } else {
+      // speed up towards WALK, and brake just in time to stop on the goal
+      const brake = Math.sqrt(2 * ACCEL * Math.abs(left));
+      const want = Math.min(WALK, brake) * dir;
+      const dv = want - walk.v;
+      walk.v += Math.sign(dv) * Math.min(Math.abs(dv), ACCEL * 1.6 * dt);
+      let move = walk.v * dt;
+      if (Math.abs(move) > Math.abs(left) || Math.sign(move) !== dir) move = Math.sign(move) === dir ? left : 0;
+      walk.d += move;
+      if (Math.abs(end - walk.d) < 0.002) {
+        walk.d = end;
+        walk.v = 0;
+      }
+    }
+    // every step passed (or reached) counts as arrived at
+    const prev = index;
+    let at = index;
+    if (walk.d >= arc[index] - 1e-3) while (at < steps.length - 1 && arc[at + 1] <= walk.d + 1e-3) at++;
+    if (walk.d < arc[index] - 1e-3) while (at > 0 && arc[at] > walk.d + 1e-3) at--;
+    if (at !== prev) {
+      if (at > prev) for (let i = prev + 1; i <= at; i++) arrive(i);
+      else arrive(at);
+    }
+    poseAt(walk.d, target);
+    // ease the rendered pose after the path pose, so corners are rounded
+    const k = 1 - Math.exp(-dt * 9);
+    let dy = target.yaw - unwrapped;
+    dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    unwrapped += dy * k;
+    pose.yaw = unwrapped;
+    for (const key of ["x", "y", "z", "pitch", "sky"]) pose[key] += (target[key] - pose[key]) * k;
+    // footfalls: one every 0.75 paces of real walking
+    const pace = Math.min(1, Math.abs(walk.v) / WALK);
+    walk.phase += (Math.abs(walk.v) * dt) / 0.75;
+    const fall = Math.floor(walk.phase);
+    if (fall !== walk.lastFall && pace > 0.3) sound.step();
+    walk.lastFall = fall;
+    if (reduced) return { bob: 0, roll: 0, pace: 0 };
+    return {
+      bob: -Math.abs(Math.sin(walk.phase * Math.PI)) * 0.045 * pace,
+      roll: Math.sin(walk.phase * Math.PI) * 0.006 * pace,
+      pace,
+    };
   }
 
   // --- pointer -------------------------------------------------------------
@@ -439,7 +513,53 @@ export async function createWorld({ canvas, sound, reduced = false, onProgress =
       gsap.to(hovered.userData.read.material, { emissiveIntensity: 0.07, duration: 0.3 });
       glyph(hovered, true);
     }
-    canvas.style.cursor = hovered ? "pointer" : "";
+    canvas.style.cursor = hovered ? (hovered.userData.read.extra.gallery?.on ? "grab" : "pointer") : "";
+  }
+
+  // --- what the drone scans ---------------------------------------------------
+  // the readable thing the visitor faces (or points at): near, roughly ahead,
+  // and big enough to read. Knights, holograms and projectors are left alone.
+  let focusTimer = 0;
+  const box = new THREE.Box3();
+  const fwd = new THREE.Vector3();
+  const toward = new THREE.Vector3();
+  const scanTarget = { centre: new THREE.Vector3(), normal: new THREE.Vector3(), w: 1, h: 1, depth: 0, mesh: null };
+  const scannable = (o) => o?.userData.read && o.userData.read.extra.glyph !== false;
+  function measure(o) {
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    box.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
+    return box;
+  }
+  function findFocus() {
+    camera.getWorldDirection(fwd);
+    let best = null;
+    let bestScore = Infinity;
+    const candidates = scannable(hovered) ? [hovered] : readables.filter(scannable);
+    for (const o of candidates) {
+      const b = measure(o);
+      if (b.max.y - b.min.y < 0.3) continue; // a scroll still rolled up
+      b.getCenter(toward);
+      toward.sub(camera.position);
+      const dist = toward.length();
+      if (dist > 8.5) continue;
+      const angle = fwd.angleTo(toward.normalize());
+      if (angle > 0.5 && o !== hovered) continue;
+      if (angle < bestScore) {
+        bestScore = angle;
+        best = o;
+      }
+    }
+    if (!best) return null;
+    const b = measure(best);
+    b.getCenter(scanTarget.centre);
+    // the face's width: across the visitor's line of sight
+    scanTarget.w = Math.abs(fwd.z) > Math.abs(fwd.x) ? b.max.x - b.min.x : b.max.z - b.min.z;
+    scanTarget.h = b.max.y - b.min.y;
+    scanTarget.normal.subVectors(camera.position, scanTarget.centre).setY(0).normalize();
+    // how far the front face stands out from the centre, towards the visitor
+    scanTarget.depth = Math.abs(scanTarget.normal.x) * (b.max.x - b.min.x) * 0.5 + Math.abs(scanTarget.normal.z) * (b.max.z - b.min.z) * 0.5;
+    scanTarget.mesh = best;
+    return scanTarget;
   }
 
   // --- frame loop ----------------------------------------------------------
@@ -453,24 +573,13 @@ export async function createWorld({ canvas, sound, reduced = false, onProgress =
   const endZ = steps.at(-1).z;
 
   function frame(now) {
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     clock += dt;
     const t = clock;
 
-    // footfalls
-    let bob = 0;
-    let roll = 0;
-    if (moving && walk.dist > 0.2 && !reduced) {
-      const ph = walk.p * walk.falls;
-      bob = -Math.abs(Math.sin(ph * Math.PI)) * 0.045;
-      roll = Math.sin(ph * Math.PI) * 0.006;
-      const fall = Math.floor(ph + 0.5);
-      if (fall !== walk.lastFall && fall > 0 && fall <= walk.falls) {
-        walk.lastFall = fall;
-        sound.step();
-      }
-    }
+    // walking, with its footfalls
+    const { bob, roll, pace } = walkFrame(dt);
 
     // look: the pointer's offset, eased
     // under the stars the eyes hold steady, so the words don't skew
@@ -497,7 +606,7 @@ export async function createWorld({ canvas, sound, reduced = false, onProgress =
     prevYaw = camera.rotation.y;
     sway.ry += (Math.max(-0.25, Math.min(0.25, -yawRate * 0.05)) - sway.ry) * Math.min(1, dt * 6);
     sway.x = sway.ry * 0.25;
-    sway.y = bob * 0.5 + (moving ? Math.sin(walk.p * walk.falls * Math.PI * 2) * 0.008 : 0);
+    sway.y = bob * 0.5 + Math.sin(walk.phase * Math.PI * 2) * 0.008 * pace;
     sway.rz = roll * 2;
     sway.rx = -look.pitch * 0.3;
     torch.update(t, dt, camera, sway);
@@ -530,6 +639,12 @@ export async function createWorld({ canvas, sound, reduced = false, onProgress =
       gsap.to(drone.state, { awake: 1, duration: reduced ? 0 : 1.2, ease: "back.out(1.6)", onStart: () => sound.drone() });
     }
     drone.tint(chamberColours[steps[index].chamber]);
+    // when the visitor stops before something to read, the drone scans it
+    focusTimer += dt;
+    if (focusTimer > 0.2) {
+      focusTimer = 0;
+      drone.focus(pace < 0.35 ? findFocus() : null);
+    }
     drone.update(t, dt, camera);
     starSign.update(t);
     for (const b of braziers) {
@@ -611,6 +726,11 @@ export async function createWorld({ canvas, sound, reduced = false, onProgress =
     },
     pointer(nx, ny) {
       setHover(pick(nx, ny));
+    },
+    // the powered hologram under the pointer, if any
+    holoAt(nx, ny) {
+      const g = pick(nx, ny)?.userData.read.extra.gallery;
+      return g?.on ? g : null;
     },
     click(nx, ny) {
       const obj = pick(nx, ny);

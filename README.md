@@ -49,18 +49,18 @@ npm run preview
 `index.html` with `src/Ruin.jsx` (the markup, prerendered by the same plugin through `<!--ruin:body-->`) and `src/ruin/`:
 
 - `main.js` checks for WebGL 2, wires the sound switches and loads the world behind the intro screen; "Light the torch" starts the walk.
-- `world.js` is the renderer, the scene, the walk and the frame loop. Bloom and a grain pass on fast machines, three quality tiers that step down by themselves.
+- `world.js` is the renderer, the scene, the walk and the frame loop. The walk is a path follower: every step sits on one path measured in paces, and the camera walks it at one steady speed, easing in from rest and braking only where it will stop. Steps asked for in a row (scrolling on, or holding a key or a step button) run together into one walk. Bloom and a grain pass on fast machines, three quality tiers that step down by themselves.
 - `path.js` puts the chambers in order along -z, joined by brick tunnels, and lists every step. Each chamber in `chambers/` builds itself and returns its steps and its trap:
   - `threshold.js`: dusk, a temple front with the name gilded on the lintel
   - `tablets.js`: two tablets of the law with the intro and the figures
   - `service.js`: a pressure plate sinks two stones to show the jobs
-  - `works.js`: trapdoors drop the projects as scrolls; two tesseract projectors (`hologram.js`) cycle through every app screen, and clicking one opens a gallery
+  - `works.js`: trapdoors drop the projects as scrolls; two tesseract projectors (`hologram.js`) show every app screen on a five-screen carousel. You can drag it or scroll the wheel over it to leaf through, and clicking opens a gallery
   - `tools.js`: three pillars rise with the stack's logos inlaid; a slab lists the rest
   - `shrine.js`: five knight-mechs (`knights.js`), one per assistant, holding its tool. They wake as their braziers catch, follow you with their heads, salute when faced, and kneel as you leave
   - `exit.js`: a stair up into the night, where `sky.js` gathers the stars into the contact, and the drone's projector snaps a hologram of it over them
 - `materials.js` carves text into stone (a groove mask turned into a normal map, with gold leaf and enamel inlays), inks the scrolls and paints the frescoes, all from `src/data.js` at load time.
 - `corridor.js` is the building kit; `torch.js` the gloved hand and torch; `fire.js` the flames, embers and dust; `audio.js` the synthesised sound (off until the visitor turns it on).
-- The lost technology: each chamber glows in its own colour (`COLOURS` in `path.js`: gold, red, cyan, green, the five assistants' colours, starlight). Circuit veins run in the walls' mortar with a pulse that flows towards you (the `tech` material in `materials.js`). Conduits line the tunnel ribs, rune plates set off a laser grid (`ctx.scan` in `world.js`), and holo-glyphs float beside everything you can read. `drone.js` is the sentinel that follows you from the first tunnel.
+- The lost technology: each chamber glows in its own colour (`COLOURS` in `path.js`: gold, red, cyan, green, the five assistants' colours, starlight). Circuit veins run in the walls' mortar with a pulse that flows towards you (the `tech` material in `materials.js`). Conduits line the tunnel ribs, rune plates set off a laser grid (`ctx.scan` in `world.js`), and holo-glyphs float beside everything you can read. `drone.js` is the sentinel that follows you from the first tunnel. When you stop before something to read, it flies up beside it and scans it: a tight spotlight sweeps the text line by line, with a visible beam and a glowing scan line in the chamber's colour.
 - `models.js` loads the Blender models and gives their metal a dim reflection to catch.
 - `hud.js` and `controls.js`: the rail, hints, reading card, contact panel; wheel, keys, swipes and clicks.
 
