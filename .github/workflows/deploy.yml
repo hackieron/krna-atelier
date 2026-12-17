@@ -15,12 +15,12 @@ permissions:
   pages: write
   id-token: write
 
+# Two jobs, so a deploy that fails on GitHub's side can be re-run on its own.
+# Re-running a single build-and-deploy job uploads a second "github-pages"
+# artifact into the same run, and deploy-pages refuses to choose between them.
 jobs:
   build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       - name: Checkout
@@ -53,6 +53,14 @@ jobs:
         with:
           path: ./dist
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
