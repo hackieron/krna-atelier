@@ -13,7 +13,8 @@
 // pointer (pointer lock), the mouse turns the head, a crosshair marks the
 // middle of the view, and a click reads what is under it. Opening the
 // reading card or the map lets the pointer go, and closing them takes it
-// back; Esc lets it go at any time, and a click on the ruin takes it again.
+// back; Esc lets it go at any time (the keys at the side and the hint line
+// say so whenever the ruin takes it), and a click on the ruin takes it again.
 // On a touch screen (or in a browser that won't lock the pointer) a drag
 // turns the head instead, and the HUD's step buttons walk while held. The
 // wheel doesn't walk; it says how to.
@@ -29,6 +30,8 @@ export function bindControls(world, hud, canvas, map) {
   const busy = () => hud.reading || map.isOpen || !walking();
   const aim = document.querySelector(".ruin-aim");
   const note = document.querySelector("[data-keys-note]");
+  const escNote = document.querySelector("[data-keys-esc]");
+  let toldEsc = -Infinity;
   const caps = new Map([...document.querySelectorAll("[data-key]")].map((k) => [k.dataset.key, k]));
   const capOf = (e) => caps.get(e.code?.startsWith("Shift") ? "Shift" : e.code) ?? caps.get(e.key);
   let mouse = [0, 0];
@@ -70,11 +73,18 @@ export function bindControls(world, hud, canvas, map) {
     document.body.classList.toggle("is-locked", on);
     document.body.classList.toggle("wants-lock", !on && fps() && walking() && !hud.reading && !map.isOpen);
     if (!on) aim.classList.remove("is-on");
-    note.textContent = world.mode === "path" ? "Scroll to walk" : on ? "Mouse to look" : fps() ? "Click, then the mouse looks" : "Drag to look";
+    note.textContent = world.mode === "path" ? "Scroll to walk" : fps() ? "Mouse to look" : "Drag to look";
+    escNote.textContent = on || world.mode === "path" ? "for the mouse cursor" : "Click to look again";
   }
   document.addEventListener("pointerlockchange", () => {
-    if (locked()) failures = 0;
-    else world.release();
+    if (locked()) {
+      failures = 0;
+      // say how to get the cursor back, at most once a minute
+      if (performance.now() - toldEsc > 60000) {
+        toldEsc = performance.now();
+        hud.say("Press Esc to use the mouse cursor");
+      }
+    } else world.release();
     asked = false;
     sync();
   });

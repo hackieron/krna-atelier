@@ -108,7 +108,8 @@ body.wants-lock .ruin-lockhint { opacity: 1; }
   position: fixed; z-index: 3; left: clamp(16px, 2.4vw, 32px); top: calc(max(18px, env(safe-area-inset-top)) + 66px);
   width: 252px; display: grid; gap: 14px; transition: opacity 0.8s var(--ease);
 }
-.ruin-keys { display: grid; grid-template-columns: auto auto; justify-content: space-between; align-items: center; row-gap: 8px; pointer-events: none; }
+/* the two clusters keep their places whatever the notes say */
+.ruin-keys { display: grid; grid-template-columns: repeat(2, 116px); justify-content: space-between; align-items: center; row-gap: 8px; pointer-events: none; }
 .ruin-keys__set { display: grid; grid-template-columns: repeat(3, 36px); grid-template-rows: 36px 36px; gap: 4px; }
 .ruin-keys__set .ruin-key { grid-row: 2; }
 .ruin-keys__set .ruin-key--up { grid-row: 1; grid-column: 2; }
@@ -127,7 +128,17 @@ body.wants-lock .ruin-lockhint { opacity: 1; }
 }
 /* on the path Shift does nothing */
 body[data-walk="path"] .ruin-key[data-key="Shift"] { opacity: 0.35; }
-.ruin-keys__note { margin: 0; justify-self: center; font-family: var(--title); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--bone-dim); text-shadow: 0 1px 8px #000; }
+/* Esc, for the cursor: bright while the ruin has the pointer, dim on the path */
+.ruin-keys__esc {
+  grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; margin: 2px 0 0; white-space: nowrap;
+  font-family: var(--title); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--bone-dim); text-shadow: 0 1px 8px #000;
+  transition: color 0.3s, opacity 0.3s;
+}
+.ruin-key--esc { min-width: 48px; height: 30px; font-size: 11px; }
+body.is-locked .ruin-keys__esc { color: var(--bone); }
+body.is-locked .ruin-key--esc { color: var(--bone); border-color: color-mix(in oklab, var(--gold) 65%, transparent); }
+body[data-walk="path"] .ruin-keys__esc { opacity: 0.35; }
+.ruin-keys__note { margin: 0; justify-self: center; white-space: nowrap; font-family: var(--title); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--bone-dim); text-shadow: 0 1px 8px #000; }
 
 .ruin-map {
   overflow: hidden; border: 1px solid color-mix(in oklab, var(--bone) 22%, transparent); border-radius: 16px;
@@ -163,6 +174,7 @@ body[data-walk="path"] .ruin-key[data-key="Shift"] { opacity: 0.35; }
   .ruin-key { height: 30px; min-width: 30px; }
   .ruin-keys__set { grid-template-columns: repeat(3, 30px); grid-template-rows: 30px 30px; }
   .ruin-key--wide { width: 98px; }
+  .ruin-keys { grid-template-columns: repeat(2, 98px); }
 }
 
 /* --- the full map ------------------------------------------------------------ */

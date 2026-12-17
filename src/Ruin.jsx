@@ -125,6 +125,10 @@ export default function Ruin({ classic }) {
           </div>
           <span className="ruin-key ruin-key--wide" data-key="Shift">Shift</span>
           <p className="ruin-keys__note" data-keys-note>Scroll to walk</p>
+          <p className="ruin-keys__esc">
+            <span className="ruin-key ruin-key--esc" data-key="Escape">Esc</span>
+            <span data-keys-esc>for the mouse cursor</span>
+          </p>
         </div>
 
         <section className="ruin-map" aria-label="Map">
@@ -182,8 +186,8 @@ export default function Ruin({ classic }) {
                 <input type="radio" name="ruin-way" value="free" data-way />
                 <span className="ruin-way__name">Roam free</span>
                 <span className="ruin-way__how" data-touch="Hold the arrow to walk, and drag to look. Wander wherever you like.">
-                  <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrow keys to walk, and the mouse to look, as
-                  in a game. Wander wherever you like.
+                  <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrow keys to walk and the mouse to look, as in
+                  a game. <kbd>Esc</kbd> gives you the cursor back.
                 </span>
               </label>
             </div>
