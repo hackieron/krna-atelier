@@ -134,8 +134,22 @@ export function makeHud(world) {
   }
 
   railButtons.forEach((b, k) => b.addEventListener("click", () => jump(world.chambers[k].first)));
-  fwd.addEventListener("click", () => world.step(1));
-  back.addEventListener("click", () => world.step(-1));
+  // the step buttons walk for as long as they are held
+  for (const [btn, dir] of [[fwd, 1], [back, -1]]) {
+    let timer = 0;
+    const stop = () => clearInterval(timer);
+    btn.addEventListener("pointerdown", (e) => {
+      btn.setPointerCapture?.(e.pointerId);
+      world.step(dir);
+      stop();
+      timer = setInterval(() => world.step(dir), 280);
+    });
+    for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) btn.addEventListener(ev, stop);
+    // the keyboard still presses them one step at a time
+    btn.addEventListener("click", (e) => {
+      if (e.detail === 0) world.step(dir);
+    });
+  }
   $("[data-again]").addEventListener("click", () => {
     close(contact);
     jump(0);

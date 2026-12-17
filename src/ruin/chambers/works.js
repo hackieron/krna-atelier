@@ -100,7 +100,7 @@ export async function build(ctx, z0) {
     });
     holos.push(holo);
     ctx.updaters.push((t, dt) => holo.update(t, dt));
-    ctx.readable(holo.centre, `holo:${p.id}`, {}, { title: p.title, gallery: holo, glyph: false });
+    ctx.readable(holo.hit, `holo:${p.id}`, {}, { title: p.title, gallery: holo, glyph: false });
     holo.pad.traverse((o) => {
       if (o.isMesh) ctx.readable(o, `power:${p.id}`, {}, { action: () => holo.power(), glyph: false });
     });
@@ -137,7 +137,7 @@ export async function build(ctx, z0) {
       { x: 0, z: zp + 0.05, pitch: 6, trap: true },
       { x: -1.7, z: zs + 3.6, pitch: 7, hint: "Click a scroll to read it" },
       { x: 1.7, z: zs + 3.6, pitch: 7 },
-      { x: -2.6, z: zh + 3.7, pitch: 14, hint: "A rune glows underfoot. Click the hologram to browse" },
+      { x: -2.6, z: zh + 3.7, pitch: 14, hint: "Drag or scroll the hologram to leaf through it. Click to open" },
       { x: 2.6, z: zh + 3.7, pitch: 14 },
       { x: 0, z: z1 + 1.2 },
     ],

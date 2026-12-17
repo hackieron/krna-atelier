@@ -176,21 +176,26 @@ export function makeHologram(ctx, { base, project, shots, colour, position, view
   beam.scale.y = 0.001;
   group.add(beam);
 
-  // three screens: the current one and its neighbours as ghosts, on an arc
+  // the screens: a carousel of five on an arc, the current one in the middle
+  // and its neighbours fading off either side. `pos` is where the carousel
+  // stands, in screens; dragging or scrolling moves it, and it settles on a
+  // whole screen when let go.
   const H = 1.9;
   const W = H * 0.46;
-  const panels = [-1, 0, 1].map((k) => {
-    const m = holoMaterial(col);
-    m.uniforms.uGhost.value = k === 0 ? 1 : 0.38;
-    const p = new THREE.Mesh(new THREE.PlaneGeometry(W, H), m);
-    const s = k === 0 ? 1 : 0.74;
-    p.scale.setScalar(s);
-    p.position.set(k * 1.02, 2.35 - (k ? 0.12 : 0), k ? -0.25 : 0);
-    p.rotation.y = -k * 0.42;
+  const SLOTS = [-2, -1, 0, 1, 2];
+  const panels = SLOTS.map(() => {
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(W, H), holoMaterial(col));
     p.renderOrder = 12;
     group.add(p);
     return p;
   });
+  // an invisible sheet over the whole carousel: what the pointer grabs
+  const hit = new THREE.Mesh(
+    new THREE.PlaneGeometry(3.6, 2.3),
+    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false }),
+  );
+  hit.position.set(0, 2.3, 0.05);
+  group.add(hit);
   const capCanvas = captionCanvas();
   const capTex = new THREE.CanvasTexture(capCanvas);
   capTex.colorSpace = THREE.SRGBColorSpace;
@@ -216,26 +221,78 @@ export function makeHologram(ctx, { base, project, shots, colour, position, view
     return cache.get(k);
   };
 
-  const state = { power: 0, index: 0, timer: 0, on: false };
-  function show(i, animate = true) {
-    state.index = ((i % shots.length) + shots.length) % shots.length;
+  const state = { power: 0, pos: 0, centre: null, idle: 0, on: false, held: false };
+  const wrap = (i) => ((i % shots.length) + shots.length) % shots.length;
+  let settle = null;
+
+  // put the right screens on the panels, and the caption under them
+  function assign(centre) {
+    state.centre = centre;
     panels.forEach((p, k) => {
       const u = p.material.uniforms;
-      u.mapA.value = u.mapB.value ?? tex(state.index + k - 1);
-      u.mapB.value = tex(state.index + k - 1);
-      u.uSwap.value = animate ? 0 : 1;
-      if (animate) gsap.to(u.uSwap, { value: 1, duration: 0.9, ease: "power2.out" });
+      u.mapA.value = u.mapB.value = tex(centre + SLOTS[k]);
+      u.uSwap.value = 1;
     });
-    const s = shots[state.index];
-    drawCaption(capCanvas, col, s.chapter, s.caption, state.index, shots.length);
+    const s = shots[wrap(centre)];
+    drawCaption(capCanvas, col, s.chapter, s.caption, wrap(centre), shots.length);
     capTex.needsUpdate = true;
-    state.timer = 0;
   }
+
+  function layout(t) {
+    const centre = Math.round(state.pos);
+    if (centre !== state.centre) assign(centre);
+    const off = state.pos - centre;
+    panels.forEach((p, k) => {
+      const u = SLOTS[k] - off;
+      const au = Math.abs(u);
+      const x = Math.sign(u) * (au <= 1 ? au * 1.02 : 1.02 + (au - 1) * 0.55);
+      p.position.set(x, 2.35 - Math.min(au, 1) * 0.12 + Math.sin(t * 1.4 + k) * 0.02, -Math.min(au, 2) * 0.28);
+      p.rotation.y = -Math.max(-1.5, Math.min(1.5, u)) * 0.42;
+      p.scale.setScalar(1 - Math.min(au, 2) * 0.24);
+      p.material.uniforms.uGhost.value = au <= 1 ? 1 - au * 0.62 : Math.max(0, (0.38 * (2.3 - au)) / 1.3);
+    });
+  }
+
+  // glide to a whole screen
+  function settleTo(target, duration = 0.6) {
+    settle?.kill();
+    settle = gsap.to(state, { pos: target, duration, ease: "power3.out" });
+  }
+
+  function show(i) {
+    settleTo(i, 0.9);
+    state.idle = 0;
+  }
+
+  // the visitor's hands: a drag moves the carousel with the pointer, letting
+  // go flings it on by the pointer's speed, and the wheel nudges it along
+  let wheelTimer = 0;
+  const handle = {
+    drag(d) {
+      if (!state.on) return;
+      settle?.kill();
+      state.held = true;
+      state.pos += d;
+      state.idle = 0;
+    },
+    release(v = 0) {
+      state.held = false;
+      settleTo(Math.round(state.pos + Math.max(-4, Math.min(4, v))));
+    },
+    scrollBy(d) {
+      if (!state.on) return;
+      settle?.kill();
+      state.pos += d;
+      state.idle = 0;
+      clearTimeout(wheelTimer);
+      wheelTimer = setTimeout(() => settleTo(Math.round(state.pos)), 160);
+    },
+  };
 
   function power(instant = false) {
     if (state.on) return;
     state.on = true;
-    show(0, false);
+    assign(0);
     if (!instant) ctx.sound.shimmer();
     const tl = gsap.timeline();
     tl.to(trace, { opacity: 1, duration: 0.6, ease: "power2.out" });
@@ -284,20 +341,22 @@ export function makeHologram(ctx, { base, project, shots, colour, position, view
     for (const pn of panels) {
       pn.material.uniforms.uTime.value = t;
       pn.material.uniforms.uPower.value = p;
-      pn.position.y += Math.sin(t * 1.4) * 0.0008;
     }
-    state.timer += dt;
-    if (state.on && state.timer > 3.6) show(state.index + 1);
+    layout(t);
+    // left alone, it moves on by itself every few seconds
+    state.idle += dt;
+    if (state.on && !state.held && state.idle > 4.5) show(Math.round(state.pos) + 1);
   }
 
   return {
     group,
-    centre: panels[1],
+    hit,
     pad: plinth,
+    ...handle,
     power,
     update,
     get index() {
-      return state.index;
+      return wrap(Math.round(state.pos));
     },
     get on() {
       return state.on;

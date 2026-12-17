@@ -1,18 +1,21 @@
-// How the visitor moves. One scroll gesture is one step: the wheel adds up
-// until it passes a threshold, takes a step, then waits for the gesture (and
-// a trackpad's momentum) to die down before it listens again, so a long
-// flick is a step or two, never a sprint. The arrow keys, W and S, Page
-// Up/Down and the space bar step too; a swipe up or down on a touch screen
-// steps, a sideways drag turns the head, and a tap reads what it lands on.
-// The mouse turns the head a little towards it and lights up what is
-// carved under it.
+// How the visitor moves. The wheel (or trackpad) asks for a step for every
+// stretch of scrolling, and the world walks them at one steady pace, so a
+// steady scroll is a steady walk and stopping the scroll stops you a step
+// or two on. Holding an arrow key, W/S, Page Up/Down or the space bar keeps
+// walking. A swipe up or down on a touch screen steps, a sideways drag turns
+// the head, and a tap reads what it lands on. The mouse turns the head a
+// little towards it and lights up what is carved under it.
+//
+// Over a hologram, the wheel and a drag (mouse or finger) leaf through its
+// screens instead.
 export function bindControls(world, hud, canvas) {
   const ndc = (x, y) => [(x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1];
   const busy = () => hud.reading || !document.body.classList.contains("is-walking");
+  let mouse = [0, 0];
 
+  const STRIDE = 90; // pixels of scrolling per step
   let acc = 0;
-  let quietUntil = 0;
-  let lockedAt = 0;
+  let last = 0;
   addEventListener(
     "wheel",
     (e) => {
@@ -20,21 +23,19 @@ export function bindControls(world, hud, canvas) {
       e.preventDefault();
       const now = performance.now();
       const dy = e.deltaY * (e.deltaMode === 1 ? 30 : e.deltaMode === 2 ? innerHeight : 1);
-      if (lockedAt) {
-        // wait for the gesture to end, or a second at most
-        if (now < quietUntil && now - lockedAt < 1000) {
-          quietUntil = now + 160;
-          return;
-        }
-        lockedAt = 0;
-        acc = 0;
+      const dx = e.deltaX * (e.deltaMode === 1 ? 30 : 1);
+      const holo = e.pointerType !== "touch" ? world.holoAt(...mouse) : null;
+      if (holo) {
+        holo.scrollBy((Math.abs(dx) > Math.abs(dy) ? dx : dy) / 260);
+        return;
       }
+      // a pause, or a change of direction, starts the count afresh
+      if (now - last > 350 || Math.sign(dy) !== Math.sign(acc)) acc = 0;
+      last = now;
       acc += dy;
-      if (Math.abs(acc) > 55) {
+      while (Math.abs(acc) >= STRIDE) {
         world.step(Math.sign(acc));
-        acc = 0;
-        lockedAt = now;
-        quietUntil = now + 160;
+        acc -= Math.sign(acc) * STRIDE;
       }
     },
     { passive: false },
@@ -70,9 +71,47 @@ export function bindControls(world, hud, canvas) {
       });
     }
     pending = ndc(e.clientX, e.clientY);
+    mouse = pending;
   });
+
+  // mouse: drag a hologram sideways to leaf through its screens
+  let drag = null;
+  let dragged = false;
+  canvas.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || busy()) return;
+    const holo = world.holoAt(...ndc(e.clientX, e.clientY));
+    if (!holo) return;
+    drag = { holo, x: e.clientX, last: e.clientX, time: performance.now(), v: 0 };
+    dragged = false;
+    canvas.setPointerCapture(e.pointerId);
+    canvas.style.cursor = "grabbing";
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const now = performance.now();
+    const dx = e.clientX - drag.last;
+    drag.v = dx / Math.max(1, now - drag.time);
+    drag.last = e.clientX;
+    drag.time = now;
+    if (Math.abs(e.clientX - drag.x) > 6) dragged = true;
+    drag.holo.drag(-dx / 240);
+  });
+  const endDrag = () => {
+    if (!drag) return;
+    drag.holo.release(-drag.v * 4);
+    drag = null;
+    canvas.style.cursor = "";
+  };
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+
   canvas.addEventListener("click", (e) => {
     if (busy()) return;
+    // the end of a drag is not a click
+    if (dragged) {
+      dragged = false;
+      return;
+    }
     hud.read(world.click(...ndc(e.clientX, e.clientY)));
   });
 
@@ -82,7 +121,8 @@ export function bindControls(world, hud, canvas) {
     "touchstart",
     (e) => {
       const t = e.touches[0];
-      t0 = { x: t.clientX, y: t.clientY, lx: t.clientX, time: performance.now() };
+      const holo = busy() ? null : world.holoAt(...ndc(t.clientX, t.clientY));
+      t0 = { x: t.clientX, y: t.clientY, lx: t.clientX, time: performance.now(), holo, v: 0 };
     },
     { passive: true },
   );
@@ -92,7 +132,14 @@ export function bindControls(world, hud, canvas) {
       if (!t0 || busy()) return;
       const t = e.touches[0];
       const dx = t.clientX - t0.x;
-      if (Math.abs(dx) > Math.abs(t.clientY - t0.y)) world.drag(t.clientX - t0.lx);
+      if (Math.abs(dx) > Math.abs(t.clientY - t0.y)) {
+        // on a hologram a sideways drag leafs through it; elsewhere it turns the head
+        if (t0.holo) t0.holo.drag(-(t.clientX - t0.lx) / 160);
+        else world.drag(t.clientX - t0.lx);
+      }
+      const now = performance.now();
+      t0.v = (t.clientX - t0.lx) / Math.max(1, now - t0.time);
+      t0.time = now;
       t0.lx = t.clientX;
     },
     { passive: true },
@@ -102,8 +149,9 @@ export function bindControls(world, hud, canvas) {
     const t = e.changedTouches[0];
     const dx = t.clientX - t0.x;
     const dy = t.clientY - t0.y;
+    if (t0.holo) t0.holo.release(-t0.v * 6);
     if (Math.abs(dy) > 40 && Math.abs(dy) > Math.abs(dx)) world.step(dy < 0 ? 1 : -1);
-    else if (Math.abs(dx) < 10 && Math.abs(dy) < 10 && performance.now() - t0.time < 400) {
+    else if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
       hud.read(world.click(...ndc(t.clientX, t.clientY)));
     }
     t0 = null;
