@@ -146,5 +146,18 @@ export async function build(ctx, z0) {
       { at: 4, fire: (instant) => holos[0].power(instant) },
       { at: 5, fire: (instant) => holos[1].power(instant) },
     ],
+    walk: {
+      areas: [{ x0: -5.5, x1: 5.5, z0, z1 }],
+      solids: [
+        ...[z0 - 1.5, z1 + 1.5].flatMap((z) => [-4.8, 4.8].map((x) => ({ x, z, r: 0.5 }))),
+        { x: -2.6, z: zh, r: 0.5 },
+        { x: 2.6, z: zh, r: 0.5 },
+        // a scroll bars the way once it has unrolled to head height
+        ...scrolls.map((sc, i) => {
+          const x = i === 0 ? -1.7 : 1.7;
+          return { x0: x - 1.1, x1: x + 1.1, z0: zs - 0.12, z1: zs + 0.12, on: () => sc.state.open > 0.5 };
+        }),
+      ],
+    },
   };
 }

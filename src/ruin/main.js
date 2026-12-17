@@ -1,7 +1,9 @@
 // The ruin page's script. It checks for WebGL 2 (without it the intro points
 // to the classic page), wires the sound switches, then loads the world (the
 // Three.js chunk) behind the intro screen, filling the load bar as the
-// stones are carved. "Light the torch" lifts the intro, lights the torch and
+// stones are carved. The intro asks how the visitor would like to walk (the
+// path, or free roam) and remembers the answer for next time. "Light the
+// torch" lifts the intro, sets that way of walking, lights the torch and
 // hands the visitor the controls.
 import "./ruin.css";
 import { makeSound } from "./audio.js";
@@ -15,6 +17,18 @@ const soundBtn = $("[data-sound]");
 const soundIntro = $("[data-sound-intro]");
 const canvas = $(".ruin-canvas");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ways = [...document.querySelectorAll("[data-way]")];
+
+// on a touch screen the ways are told in touches, not keys
+if (matchMedia("(pointer: coarse)").matches) {
+  for (const how of document.querySelectorAll(".ruin-way__how[data-touch]")) how.textContent = how.dataset.touch;
+}
+try {
+  const kept = localStorage.getItem("ruin-mode");
+  for (const w of ways) w.checked = w.value === (kept ?? "path");
+} catch {
+  // no storage: the path is the default
+}
 
 const sound = makeSound();
 async function setSound(on) {
@@ -70,11 +84,12 @@ async function boot() {
   enter.addEventListener(
     "click",
     () => {
+      hud.setMode(ways.find((w) => w.checked)?.value ?? "path");
       intro.classList.add("is-gone");
       intro.inert = true;
       document.body.classList.add("is-walking");
       world.ignite();
-      setTimeout(() => hud.say(world.steps[0].hint), 900);
+      setTimeout(() => hud.say(hud.how()), 900);
     },
     { once: true },
   );

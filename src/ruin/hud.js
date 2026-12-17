@@ -1,8 +1,21 @@
 // The HUD over the ruin: the hint line, the rail of chambers, the step
-// buttons, the reading card and the contact panel under the stars. It knows
-// the page's markup (src/Ruin.jsx) and talks to the world only through the
-// API createWorld() returns.
+// buttons, the switch between the path and free roam, the reading card and
+// the contact panel under the stars. It knows the page's markup
+// (src/Ruin.jsx) and talks to the world only through the API createWorld()
+// returns.
+//
+// Roaming free, the visitor wanders back and forth past the same places, so
+// each place's hint is said only the first time, and the step buttons walk
+// for as long as they are held rather than a step at a time.
 const $ = (s) => document.querySelector(s);
+const coarse = matchMedia("(pointer: coarse)").matches;
+
+// how to move, for the hint line
+const HOW = {
+  path: coarse ? "Swipe up or press the arrow to walk" : "Scroll, swipe or press ↑ to walk",
+  free: coarse ? "Hold the arrow to walk. Drag to look" : "W A S D or the arrow keys to walk. Drag to look",
+};
+export const MODES = ["path", "free"];
 
 export function makeHud(world) {
   const hint = $("[data-hint]");
@@ -13,7 +26,11 @@ export function makeHud(world) {
   const railButtons = [...document.querySelectorAll("[data-chamber]")];
   const fwd = $('[data-step="1"]');
   const back = $('[data-step="-1"]');
+  const modeButtons = [...document.querySelectorAll("[data-mode]")];
   let hintTimer = 0;
+  let starsSeen = false;
+  const said = new Set();
+  const how = () => HOW[world.mode];
 
   function say(text) {
     clearTimeout(hintTimer);
@@ -36,10 +53,22 @@ export function makeHud(world) {
       else b.removeAttribute("aria-current");
       b.classList.toggle("is-passed", k < c);
     });
-    back.disabled = i === 0;
-    fwd.disabled = i === world.steps.length - 1;
-    if (s.hint) say(s.hint);
-    if (i < world.steps.length - 1) close(contact);
+    const free = world.mode === "free";
+    back.disabled = !free && i === 0;
+    fwd.disabled = !free && i === world.steps.length - 1;
+    const text = s.how ? how() : s.hint;
+    if (text && !(free && said.has(i))) say(text);
+    if (free) said.add(i);
+    // the contact stays up under the stars: on the last step, or anywhere on
+    // the ruin's top when roaming free
+    const last = world.steps.length - 1;
+    if (starsSeen && (i === last || (free && i === last - 1))) open(contact);
+    else close(contact);
+  }
+
+  function open(el) {
+    el.inert = false;
+    el.classList.add("is-open");
   }
 
   function close(el) {
@@ -48,10 +77,46 @@ export function makeHud(world) {
   }
 
   function stars() {
+    starsSeen = true;
     setTimeout(() => {
-      contact.inert = false;
-      contact.classList.add("is-open");
+      if (world.index >= world.steps.length - 2) open(contact);
     }, 2600);
+  }
+
+  // the switch between the path and free roam
+  function showMode() {
+    const free = world.mode === "free";
+    modeButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === world.mode)));
+    document.body.dataset.walk = world.mode;
+    fwd.setAttribute("aria-label", free ? "Walk forward" : "Step forward");
+    back.setAttribute("aria-label", free ? "Walk back" : "Step back");
+    step(world.index, world.steps[world.index]);
+  }
+  function setMode(m) {
+    if (!MODES.includes(m)) return;
+    world.setMode(m);
+    try {
+      localStorage.setItem("ruin-mode", m);
+    } catch {
+      // private browsing: the choice just isn't remembered
+    }
+    showMode();
+  }
+  modeButtons.forEach((b) =>
+    b.addEventListener("click", () => {
+      if (b.dataset.mode === world.mode) return;
+      setMode(b.dataset.mode);
+      say(world.mode === "free" ? `Roaming free. ${how()}` : `On the path. ${how()}`);
+    }),
+  );
+
+  // the wheel, roaming free: say how to walk, now and then
+  let nudged = 0;
+  function nudge() {
+    const now = performance.now();
+    if (now - nudged < 6000) return;
+    nudged = now;
+    say(`${how()}. Or take the path, top right`);
   }
 
   // a hologram's screens, one at a time, with its chapter and caption
@@ -134,14 +199,20 @@ export function makeHud(world) {
   }
 
   railButtons.forEach((b, k) => b.addEventListener("click", () => jump(world.chambers[k].first)));
-  // the step buttons walk for as long as they are held
+  // the step buttons walk for as long as they are held: on the path a step
+  // at a time, roaming free straight on
   for (const [btn, dir] of [[fwd, 1], [back, -1]]) {
     let timer = 0;
-    const stop = () => clearInterval(timer);
+    const name = dir > 0 ? "btnFwd" : "btnBack";
+    const stop = () => {
+      clearInterval(timer);
+      world.press(name, false);
+    };
     btn.addEventListener("pointerdown", (e) => {
       btn.setPointerCapture?.(e.pointerId);
-      world.step(dir);
       stop();
+      if (world.mode === "free") return world.press(name, true);
+      world.step(dir);
       timer = setInterval(() => world.step(dir), 280);
     });
     for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) btn.addEventListener(ev, stop);
@@ -164,6 +235,9 @@ export function makeHud(world) {
     stars,
     read,
     say,
+    how,
+    nudge,
+    setMode,
     get reading() {
       return card.open;
     },

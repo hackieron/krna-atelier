@@ -85,5 +85,15 @@ export async function build(ctx, z0) {
       { x: 0.6, z: zc - 4.2, yaw: 5 },
     ],
     triggers: [],
+    walk: {
+      areas: [{ x0: -5, x1: 5, z0, z1 }],
+      solids: [
+        ...[z0 - 3, z0 - 10].flatMap((z) => [-4.2, 4.2].map((x) => ({ x, z, r: 0.52 }))),
+        { x0: -1.8, x1: 1.8, z0: zc - 0.55, z1: zc + 0.55 },
+        { x: -2.7, z: zc + 0.7, r: 0.3 },
+        { x: 2.7, z: zc + 0.7, r: 0.3 },
+        { x: -3.6, z: z0 - 11.6, r: 0.6 },
+      ],
+    },
   };
 }

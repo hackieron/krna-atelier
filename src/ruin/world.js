@@ -3,11 +3,18 @@
 // createWorld() builds everything (materials, every chamber along the path,
 // the torch in hand, the sky), compiles the shaders while the intro screen
 // is still up, and hands back a small API the HUD and the controls drive:
-// step(), go(), look(), pointer(), click(), ignite().
+// step(), go(), look(), pointer(), click(), ignite(), and for free roam
+// setMode(), press(), turn().
 //
-// Moving is a walk along the path through every step at one steady pace, with a
-// footfall rhythm on top (head bob, a little roll, the torch swinging) and
-// the pointer's look added after. Arriving on a step with a trap springs it.
+// The visitor walks in one of two ways. On the path ("path"), moving is a
+// walk along the path through every step at one steady pace, with a footfall
+// rhythm on top (head bob, a little roll, the torch swinging) and the
+// pointer's look added after. Arriving on a step with a trap springs it.
+// Roaming free ("free"), they walk where they like with the keys and turn
+// their head by dragging; roam.js keeps them on the floor and out of the
+// walls, and a trap springs when they come near its step or walk past it.
+// Either way the step they are nearest counts as where they are, for the
+// HUD, the knights and the drone.
 //
 // Quality comes in three tiers. "high" renders through bloom and a grain
 // pass at up to 1.6x pixel ratio; "medium" at 1.2x; "low" draws straight to
@@ -28,6 +35,7 @@ import { makeSky, makeStarSign } from "./sky.js";
 import { buildPath, COLOURS as chamberColours } from "./path.js";
 import { loadModels, cloneWithMaterials, materialsNamed } from "./models.js";
 import { makeDrone } from "./drone.js";
+import { makeRoam } from "./roam.js";
 
 // A holo-glyph: a small floating rune drawn once per shape on a canvas.
 const GLYPHS = [];
@@ -253,7 +261,7 @@ export async function createWorld({ canvas, sound, reduced = false, onProgress =
     },
   };
 
-  const { steps, chambers, triggers } = await buildPath(ctx, (p) => onProgress(0.15 + p * 0.75));
+  const { steps, chambers, triggers, walk: ground } = await buildPath(ctx, (p) => onProgress(0.15 + p * 0.75));
   const fired = new Set();
 
   // the ending's pieces: the sign in the sky, the projector on the ruin's
@@ -265,6 +273,11 @@ export async function createWorld({ canvas, sound, reduced = false, onProgress =
   const base = cloneWithMaterials(models.base);
   base.position.set(end.x, end.y - EYE, end.z - 9);
   scene.add(base);
+  ground.solids.push({ x: base.position.x, z: base.position.z, r: 0.5 });
+  const roam = makeRoam(ground.areas, ground.solids);
+  if (import.meta.env.DEV) {
+    steps.forEach((s, i) => roam.free(s.x, s.z) || console.warn(`step ${i} stands where free roam can't`, s));
+  }
   for (const m of materialsNamed(base, "Glow")) {
     m.emissive.set(0xdfe8ff);
     m.emissiveIntensity = 2.5;
@@ -405,6 +418,11 @@ export async function createWorld({ canvas, sound, reduced = false, onProgress =
   }
 
   function step(dir) {
+    if (mode === "free") {
+      me.nudgeDir = dir;
+      me.nudge = Math.min(1.5, Math.max(0, me.nudge) + 0.5);
+      return;
+    }
     const next = Math.max(0, Math.min(steps.length - 1, goal + dir));
     // no further than LEAD steps ahead of where the visitor stands
     if (Math.abs(next - index) > LEAD) return;
@@ -428,6 +446,13 @@ export async function createWorld({ canvas, sound, reduced = false, onProgress =
         fired.add(k);
         fire(true);
       }
+    }
+    if (mode === "free") {
+      standAt(i);
+      walk.d = arc[i];
+      goal = i;
+      near(i, true);
+      return;
     }
     jumpTo(i);
     onStep(i, steps[i]);
@@ -484,6 +509,167 @@ export async function createWorld({ canvas, sound, reduced = false, onProgress =
       roll: Math.sin(walk.phase * Math.PI) * 0.006 * pace,
       pace,
     };
+  }
+
+  // --- free roam -------------------------------------------------------------
+  // The visitor's own place and heading. The keys (and the HUD's held step
+  // buttons) are names in `held`; walking eases towards the speed they ask
+  // for, and what a wall stops is lost, so pushing into one doesn't keep the
+  // footsteps going. A step asked for some other way (the HUD's buttons from
+  // the keyboard) walks on for half a second.
+  let mode = "path";
+  const ROAM = 2.4; // metres a second
+  const HURRY = 4.2; // with Shift held
+  const TURN = 1.9; // radians a second, on the arrow keys
+  const PITCH = [-0.95, 1.0];
+  const held = new Set();
+  const me = { x: pose.x, y: pose.y, z: pose.z, yaw: pose.yaw, pitch: pose.pitch, vx: 0, vz: 0, turn: 0, nudge: 0, nudgeDir: 0 };
+  const clampPitch = (p) => Math.max(PITCH[0], Math.min(PITCH[1], p));
+
+  // the nearest step, weighing height double (the stair), with a little
+  // stickiness so two steps equally near don't flicker
+  function nearest(x, y, z) {
+    const far = (s) => Math.hypot(s.x - x, (s.y - y) * 2, s.z - z);
+    let best = index;
+    let bestD = far(steps[index]) - 0.3;
+    steps.forEach((s, i) => {
+      const d = far(s);
+      if (d < bestD) {
+        best = i;
+        bestD = d;
+      }
+    });
+    return best;
+  }
+
+  // how much open sky there is here: the steps' own measure, weighted
+  // steeply by nearness
+  function skyAt(x, y, z) {
+    let sum = 0;
+    let w = 0;
+    for (const s of steps) {
+      const d2 = (s.x - x) ** 2 + (s.y - y) ** 2 + (s.z - z) ** 2 + 0.01;
+      const k = 1 / (d2 * d2);
+      sum += s.sky * k;
+      w += k;
+    }
+    return sum / w;
+  }
+
+  // being near a step: where the visitor is, for everything but the traps
+  // (`again` says so even if it was already the step, after a jump)
+  function near(i, again = false) {
+    if (i === index && !again) return;
+    index = i;
+    onStep(i, steps[i]);
+    gsap.to(torch.rig.userData, { lower: steps[i].stars ? 1 : 0, duration: reduced ? 0 : 1.6, ease: "power2.inOut" });
+  }
+
+  function roamFrame(dt) {
+    const axis = (a, b) => (held.has(a) ? 1 : 0) - (held.has(b) ? 1 : 0);
+    let ahead = Math.max(-1, Math.min(1, axis("fwd", "back") + axis("btnFwd", "btnBack")));
+    const side = axis("right", "left");
+    if (me.nudge > 0) {
+      me.nudge -= dt;
+      if (!ahead && !side) ahead = me.nudgeDir;
+    }
+    me.turn += (axis("turnR", "turnL") * TURN - me.turn) * (1 - Math.exp(-dt * 10));
+    me.yaw -= me.turn * dt;
+
+    // forward is -z turned by the yaw, right is +x turned by it
+    const sin = Math.sin(me.yaw);
+    const cos = Math.cos(me.yaw);
+    let wx = -sin * ahead + cos * side;
+    let wz = -cos * ahead - sin * side;
+    const n = Math.hypot(wx, wz);
+    if (n > 1) {
+      wx /= n;
+      wz /= n;
+    }
+    const speed = held.has("run") ? HURRY : ROAM;
+    const k = 1 - Math.exp(-dt * 7);
+    me.vx += (wx * speed - me.vx) * k;
+    me.vz += (wz * speed - me.vz) * k;
+    const x0 = me.x;
+    const z0 = me.z;
+    roam.move(me, me.vx * dt, me.vz * dt);
+    roam.settle(me);
+    const moved = Math.hypot(me.x - x0, me.z - z0);
+    if (dt > 1e-4 && moved < Math.hypot(me.vx, me.vz) * dt * 0.98) {
+      me.vx = (me.x - x0) / dt;
+      me.vz = (me.z - z0) / dt;
+    }
+    const floor = roam.floorAt(me.x, me.z);
+    if (floor > -Infinity) me.y += (floor + EYE - me.y) * (1 - Math.exp(-dt * 12));
+
+    pose.x = me.x;
+    pose.y = me.y;
+    pose.z = me.z;
+    pose.yaw = me.yaw;
+    pose.pitch = me.pitch;
+    pose.sky += (skyAt(me.x, me.y, me.z) - pose.sky) * (1 - Math.exp(-dt * 4));
+    unwrapped = me.yaw;
+
+    near(nearest(me.x, me.y, me.z));
+    // a trap goes off when the visitor comes near its step or walks on past it
+    for (const [i, fire] of triggers) {
+      if (fired.has(i)) continue;
+      const s = steps[i];
+      if (Math.hypot(me.x - s.x, me.z - s.z) < (s.reach ?? 1.2) || me.z < s.z - 1) {
+        fired.add(i);
+        fire(reduced);
+      }
+    }
+
+    // footfalls, as on the path
+    const pace = Math.min(1, moved / Math.max(dt, 1e-4) / ROAM);
+    walk.v = moved / Math.max(dt, 1e-4);
+    walk.phase += moved / 0.75;
+    const fall = Math.floor(walk.phase);
+    if (fall !== walk.lastFall && pace > 0.3) sound.step();
+    walk.lastFall = fall;
+    if (reduced) return { bob: 0, roll: 0, pace };
+    return {
+      bob: -Math.abs(Math.sin(walk.phase * Math.PI)) * 0.045 * pace,
+      roll: Math.sin(walk.phase * Math.PI) * 0.006 * pace,
+      pace,
+    };
+  }
+
+  // stand the free walker on a step, facing as the step faces
+  function standAt(i) {
+    const s = steps[i];
+    Object.assign(me, { x: s.x, y: s.y, z: s.z, yaw: yawOf(s), pitch: s.pitch * DEG, vx: 0, vz: 0, turn: 0, nudge: 0 });
+    poseAt(arc[i], pose);
+    unwrapped = pose.yaw;
+  }
+
+  function setMode(m) {
+    if (m === mode) return;
+    mode = m;
+    held.clear();
+    if (m === "free") {
+      // take over from wherever the path had got to, the pointer's look included
+      Object.assign(me, { x: pose.x, y: pose.y, z: pose.z, yaw: pose.yaw + look.yaw, pitch: clampPitch(pose.pitch + look.pitch), vx: 0, vz: 0, turn: 0, nudge: 0 });
+      Object.assign(look, { yaw: 0, pitch: 0, ty: 0, tp: 0, drag: 0 });
+      if (!roam.free(me.x, me.z)) standAt(index);
+      return;
+    }
+    // back onto the path at the nearest stop. Any trap before it the visitor
+    // found a way round goes off now, and the pose glides onto the stop.
+    const i = nearest(me.x, me.y, me.z);
+    for (const [k, fire] of triggers) {
+      if (k <= i && !fired.has(k)) {
+        fired.add(k);
+        fire(reduced);
+      }
+    }
+    walk.d = arc[i];
+    walk.v = 0;
+    goal = i;
+    unwrapped = pose.yaw;
+    near(i);
+    if (reduced) jumpTo(i);
   }
 
   // --- pointer -------------------------------------------------------------
@@ -579,7 +765,7 @@ export async function createWorld({ canvas, sound, reduced = false, onProgress =
     const t = clock;
 
     // walking, with its footfalls
-    const { bob, roll, pace } = walkFrame(dt);
+    const { bob, roll, pace } = mode === "free" ? roamFrame(dt) : walkFrame(dt);
 
     // look: the pointer's offset, eased
     // under the stars the eyes hold steady, so the words don't skew
@@ -597,7 +783,9 @@ export async function createWorld({ canvas, sound, reduced = false, onProgress =
       sp = (Math.sin(t * 53) + Math.sin(t * 29)) * 0.008 * a;
     }
 
-    const back = portrait ? 1.25 : 0;
+    // on the path a portrait screen stands a little further back (roaming
+    // free, the visitor stands where they choose)
+    const back = portrait && mode === "path" ? 1.25 : 0;
     camera.position.set(pose.x + sx + Math.sin(pose.yaw) * back, pose.y + bob, pose.z + Math.cos(pose.yaw) * back);
     camera.rotation.set(pose.pitch + look.pitch + sp, pose.yaw + look.yaw, roll);
 
@@ -707,18 +895,40 @@ export async function createWorld({ canvas, sound, reduced = false, onProgress =
     get tier() {
       return tier;
     },
+    get mode() {
+      return mode;
+    },
+    setMode,
     step,
     go,
+    // free roam: a key or button held down ("fwd", "back", "left", "right",
+    // "turnL", "turnR", "run", "btnFwd", "btnBack"), or everything let go
+    press(name, on) {
+      if (on) held.add(name);
+      else held.delete(name);
+    },
+    release() {
+      held.clear();
+      me.nudge = 0;
+    },
+    // free roam: a drag turns the head, in pixels
+    turn(dx, dy) {
+      if (mode !== "free") return;
+      me.yaw -= dx * 0.0045;
+      me.pitch = clampPitch(me.pitch - dy * 0.0035);
+    },
     ignite() {
       sound.ignite();
       gsap.to(torch, { power: 1, duration: reduced ? 0 : 1.4, ease: "power2.out" });
     },
     // pointer position in -1..1: where the eyes drift to
     look(nx, ny) {
+      if (mode === "free") return;
       look.ty = -nx * 0.38;
       look.tp = ny * 0.16;
     },
     drag(dx) {
+      if (mode === "free") return;
       look.drag = Math.max(-1.1, Math.min(1.1, look.drag - dx * 0.004));
     },
     recentre() {
