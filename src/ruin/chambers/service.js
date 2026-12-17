@@ -7,7 +7,7 @@ import * as THREE from "three";
 import gsap from "gsap";
 import { experience } from "@/data.js";
 import { FONT_TITLE, GILT } from "../materials.js";
-import { tablet } from "./shared.js";
+import { tablet, runePlate } from "./shared.js";
 
 export function jobDraw(job) {
   return (t) => {
@@ -44,6 +44,7 @@ export async function build(ctx, z0) {
   const plate = kit.block(0, 0.03, zp, 1.3, 0.08, 1.3, mats.limestone);
   plate.matrixAutoUpdate = true;
   kit.block(0, 0.005, zp, 1.5, 0.01, 1.5, mats.iron);
+  const rune = runePlate(ctx, plate, { x0: -5, x1: 5, z0: z0 - 0.3, z1: z1 + 0.3, h: 6 });
 
   const zt = z0 - 6.2;
   const stones = [];
@@ -71,14 +72,15 @@ export async function build(ctx, z0) {
   const fire = (instant) => {
     const tl = gsap.timeline();
     tl.to(plate.position, { y: -0.015, duration: 0.18, ease: "power2.in", onStart: () => ctx.sound.click() });
+    const D = rune.lead(tl, instant);
     tl.call(() => {
       ctx.shake(0.9, 2.4);
       ctx.sound.rumble(2.6);
       ctx.sound.grind(2.4);
       for (const s of stones) ctx.burst(s.position, { spread: 1.6, height: 5.9, count: 180 });
       ctx.burst(new THREE.Vector3(0, 0, zp - 1), { spread: 3, height: 5.9, count: 140 });
-    }, null, 0.45);
-    for (const s of stones) tl.to(s.position, { y: -1.9, duration: 2.4, ease: "power1.inOut" }, 0.5);
+    }, null, D + 0.45);
+    for (const s of stones) tl.to(s.position, { y: -1.9, duration: 2.4, ease: "power1.inOut" }, D + 0.5);
     if (instant) tl.progress(1);
     return tl;
   };

@@ -4,7 +4,7 @@ The atelier edition of Kier Russel Albania's portfolio: a full stack developer i
 
 Live site: https://hackieron.github.io/krna-atelier/
 
-The home page is **the ruin**: a first-person walk through a torch-lit ruin, where every scroll is a step, harmless traps open the portfolio carved in stone, and the contact is written in the stars at the way out. The atelier page is kept as the classic page at [/classic/](https://hackieron.github.io/krna-atelier/classic/), which is also where a browser without WebGL 2 is sent.
+The home page is **the ruin**: a first-person walk through a torch-lit ruin full of lost technology. Every scroll is a step. Harmless traps (with laser-grid scans) open the portfolio carved in stone. Tesseract projectors throw the app screens up as holograms, and paladin-mech knights guard the Shrine. At the way out, the contact is written in the stars, then snapped into a hologram sign. The atelier page is kept as the classic page at [/classic/](https://hackieron.github.io/krna-atelier/classic/), which is also where a browser without WebGL 2 is sent.
 
 It has the same content as the original portfolio, [hackieron/krna-portfolio](https://github.com/hackieron/krna-portfolio), which stays as it was. The footer links back to it.
 
@@ -54,17 +54,19 @@ npm run preview
   - `threshold.js`: dusk, a temple front with the name gilded on the lintel
   - `tablets.js`: two tablets of the law with the intro and the figures
   - `service.js`: a pressure plate sinks two stones to show the jobs
-  - `works.js`: trapdoors drop the projects as scrolls; the app screens are frescoes
+  - `works.js`: trapdoors drop the projects as scrolls; two tesseract projectors (`hologram.js`) cycle through every app screen, and clicking one opens a gallery
   - `tools.js`: three pillars rise with the stack's logos inlaid; a slab lists the rest
-  - `shrine.js`: five assistants' plaques, their braziers catching in their colours
-  - `exit.js`: a stair up into the night, where `sky.js` gathers the stars into the contact
+  - `shrine.js`: five knight-mechs (`knights.js`), one per assistant, holding its tool. They wake as their braziers catch, follow you with their heads, salute when faced, and kneel as you leave
+  - `exit.js`: a stair up into the night, where `sky.js` gathers the stars into the contact, and the drone's projector snaps a hologram of it over them
 - `materials.js` carves text into stone (a groove mask turned into a normal map, with gold leaf and enamel inlays), inks the scrolls and paints the frescoes, all from `src/data.js` at load time.
 - `corridor.js` is the building kit; `torch.js` the gloved hand and torch; `fire.js` the flames, embers and dust; `audio.js` the synthesised sound (off until the visitor turns it on).
+- The lost technology: each chamber glows in its own colour (`COLOURS` in `path.js`: gold, red, cyan, green, the five assistants' colours, starlight). Circuit veins run in the walls' mortar with a pulse that flows towards you (the `tech` material in `materials.js`). Conduits line the tunnel ribs, rune plates set off a laser grid (`ctx.scan` in `world.js`), and holo-glyphs float beside everything you can read. `drone.js` is the sentinel that follows you from the first tunnel.
+- `models.js` loads the Blender models and gives their metal a dim reflection to catch.
 - `hud.js` and `controls.js`: the rail, hints, reading card, contact panel; wheel, keys, swipes and clicks.
 
 Everything carved is also in the page as plain text, clipped out of sight but never hidden, so screen readers and search engines read all of it; the reading card shows those same articles.
 
-The stone, brick, floor and parchment textures are drawn from noise by `scripts/make-ruin-textures.py` (numpy and Pillow) into `src/assets/ruin/`. Nothing is downloaded.
+The stone, brick, floor, parchment and circuit textures are drawn from noise by `scripts/make-ruin-textures.py` (numpy and Pillow) into `src/assets/ruin/`. The knight, the drone and the projector base are modelled in Blender by `scripts/make-ruin-models.py`, which runs Blender headless as a Python module (`pip install bpy`; the script's docstring has the steps) and exports `knight.glb`, `drone.glb` and `tesseract-base.glb`. Nothing is downloaded. The screenshots the holograms show are the original portfolio's (hackieron/krna-portfolio), copied into `src/assets/shots/`.
 
 ## The 3D phone
 

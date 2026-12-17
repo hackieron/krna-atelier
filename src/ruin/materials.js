@@ -7,8 +7,7 @@
 // the torch rakes across the letters and their edges catch the light. The
 // same groove darkens the stone's colour (dirt settles in a cut), and
 // anything drawn in "gilt" is laid with gold leaf at the bottom of its cut.
-// Parchment is inked instead, with burnt edges, and the frescoes are the app
-// screenshots painted onto plaster and left to age.
+// Parchment is inked instead, with burnt edges.
 import * as THREE from "three";
 import brick from "@/assets/ruin/brick.webp";
 import brickN from "@/assets/ruin/brick-n.webp";
@@ -19,6 +18,7 @@ import floorN from "@/assets/ruin/floor-n.webp";
 import limestone from "@/assets/ruin/limestone.webp";
 import limestoneN from "@/assets/ruin/limestone-n.webp";
 import parchment from "@/assets/ruin/parchment.webp";
+import circuit from "@/assets/ruin/circuit.webp";
 
 export const FONT_TITLE = "Cinzel";
 export const FONT_BODY = "Cormorant Garamond";
@@ -51,9 +51,9 @@ export async function loadFonts() {
 export async function stoneMaterials(renderer) {
   const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const images = await Promise.all(
-    [brick, brickN, ashlar, ashlarN, floor, floorN, limestone, limestoneN, parchment].map(loadImage),
+    [brick, brickN, ashlar, ashlarN, floor, floorN, limestone, limestoneN, parchment, circuit].map(loadImage),
   );
-  const [bI, bN, aI, aN, fI, fN, lI, lN, pI] = images;
+  const [bI, bN, aI, aN, fI, fN, lI, lN, pI, cI] = images;
   const tex = (img, tile, colour = true) => {
     const t = new THREE.Texture(img);
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -72,9 +72,63 @@ export async function stoneMaterials(renderer) {
       metalness: 0,
       ...extra,
     });
+  const ashlarMat = mat(aI, aN, 3.2);
+  const circuitMap = tex(cI, 3.2, false);
+  // the chambers' sandstone with lost technology in its joints: the circuit
+  // mask as an emissive map, with a pulse that runs along the walk towards
+  // wherever the visitor stands (techUniforms.uCamZ). `ramp` colours it by
+  // place along z instead of one colour (the Shrine's five assistants).
+  const techUniforms = { uTime: { value: 0 }, uCamZ: { value: 0 } };
+  const tech = (colour, { ramp = null, strength = 1.6 } = {}) => {
+    const m = ashlarMat.clone();
+    m.emissive = new THREE.Color(colour ?? 0xffffff);
+    m.emissiveIntensity = strength;
+    m.emissiveMap = circuitMap;
+    let rampTex = null;
+    if (ramp) {
+      const data = new Uint8Array(ramp.colours.length * 4);
+      ramp.colours.forEach((c, i) => {
+        const col = new THREE.Color(c);
+        data.set([col.r * 255, col.g * 255, col.b * 255, 255], i * 4);
+      });
+      rampTex = new THREE.DataTexture(data, ramp.colours.length, 1);
+      rampTex.magFilter = rampTex.minFilter = THREE.LinearFilter;
+      rampTex.needsUpdate = true;
+    }
+    m.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, techUniforms);
+      shader.uniforms.uRamp = { value: rampTex };
+      shader.uniforms.uRampZ = { value: new THREE.Vector2(ramp?.z0 ?? 0, ramp?.z1 ?? 1) };
+      shader.vertexShader = shader.vertexShader
+        .replace("#include <common>", "#include <common>\nvarying float vWorldZ;")
+        .replace("#include <project_vertex>", "#include <project_vertex>\nvWorldZ = (modelMatrix * vec4(transformed, 1.0)).z;");
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          "#include <common>",
+          `#include <common>
+          varying float vWorldZ;
+          uniform float uTime, uCamZ;
+          uniform sampler2D uRamp;
+          uniform vec2 uRampZ;`,
+        )
+        .replace(
+          "#include <emissivemap_fragment>",
+          `vec4 emissiveColor = texture2D(emissiveMap, vEmissiveMapUv);
+          float d = abs(vWorldZ - uCamZ);
+          float wave = pow(0.5 + 0.5 * sin(d * 1.3 + uTime * 2.6), 6.0);
+          float near = exp(-d * 0.09);
+          totalEmissiveRadiance *= emissiveColor.rgb * (0.07 + 1.1 * wave * near);
+          ${ramp ? "totalEmissiveRadiance *= texture2D(uRamp, vec2(clamp((vWorldZ - uRampZ.x) / (uRampZ.y - uRampZ.x), 0.0, 1.0), 0.5)).rgb;" : ""}`,
+        );
+    };
+    m.customProgramCacheKey = () => (ramp ? "tech-ramp" : "tech");
+    return m;
+  };
   return {
     brick: mat(bI, bN, 2.2),
-    ashlar: mat(aI, aN, 3.2),
+    ashlar: ashlarMat,
+    tech,
+    techUniforms,
     floor: mat(fI, fN, 3.4),
     limestone: mat(lI, lN, 2.5, { color: 0xd8ccb8 }),
     iron: new THREE.MeshStandardMaterial({ color: 0x2a2420, roughness: 0.55, metalness: 0.7 }),
@@ -456,80 +510,6 @@ export async function ink(stone, { w, h, draw }) {
     roughness: 0.85,
     side: THREE.DoubleSide,
     alphaTest: 0.5,
-    emissive: new THREE.Color(0xff9a50),
-    emissiveIntensity: 0,
-  });
-}
-
-// ---------------------------------------------------------------------------
-// Frescoes: a screenshot painted on plaster, warmed, cracked and flaking.
-
-export async function fresco(stone, src, { w = 512, h = 1024 } = {}) {
-  const shot = await loadImage(src);
-  const c = document.createElement("canvas");
-  c.width = w;
-  c.height = h;
-  const ctx = c.getContext("2d");
-  ctx.fillStyle = ctx.createPattern(stone.limestone, "repeat");
-  ctx.fillRect(0, 0, w, h);
-  const pad = w * 0.07;
-  ctx.save();
-  roundRect(ctx, pad, pad, w - pad * 2, h - pad * 2, w * 0.06);
-  ctx.clip();
-  ctx.globalAlpha = 0.92;
-  const ar = shot.width / shot.height;
-  const dw = w - pad * 2;
-  const dh = dw / ar;
-  ctx.drawImage(shot, pad, pad + (h - pad * 2 - dh) / 2, dw, dh);
-  ctx.globalAlpha = 1;
-  // warm the colours into the ruin's light, as pigment on lime would age
-  ctx.globalCompositeOperation = "multiply";
-  ctx.fillStyle = "rgb(236,206,160)";
-  ctx.fillRect(0, 0, w, h);
-  ctx.globalCompositeOperation = "source-over";
-  ctx.restore();
-  // painted border, ochre
-  ctx.strokeStyle = "rgba(120,70,30,0.85)";
-  ctx.lineWidth = w * 0.018;
-  roundRect(ctx, pad * 0.55, pad * 0.55, w - pad * 1.1, h - pad * 1.1, w * 0.07);
-  ctx.stroke();
-  // flakes where the paint has fallen away, and hairline cracks
-  let seed = src.length * 9.7;
-  const rnd = () => {
-    seed = (seed * 16807) % 2147483647;
-    return seed / 2147483647;
-  };
-  ctx.fillStyle = "rgba(214,199,172,0.55)";
-  for (let i = 0; i < 40; i++) {
-    const x = rnd() * w;
-    const y = rnd() * h;
-    const r = 3 + rnd() * 14;
-    ctx.beginPath();
-    ctx.ellipse(x, y, r, r * (0.5 + rnd()), rnd() * 3, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.strokeStyle = "rgba(40,26,14,0.5)";
-  ctx.lineWidth = 1.4;
-  for (let i = 0; i < 7; i++) {
-    let x = rnd() * w;
-    let y = rnd() * h;
-    let a = rnd() * Math.PI * 2;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    for (let s = 0; s < 22; s++) {
-      a += (rnd() - 0.5) * 1.1;
-      x += Math.cos(a) * 9;
-      y += Math.sin(a) * 9;
-      ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-  }
-  const map = new THREE.CanvasTexture(c);
-  map.colorSpace = THREE.SRGBColorSpace;
-  map.anisotropy = 8;
-  return new THREE.MeshStandardMaterial({
-    map,
-    roughness: 0.9,
     emissive: new THREE.Color(0xff9a50),
     emissiveIntensity: 0,
   });

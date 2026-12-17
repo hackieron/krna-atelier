@@ -134,6 +134,28 @@ export class Kit {
     m.position.set(0, floorY + wallH, z - 0.17);
     this.add(m);
     for (const x of [-hw + 0.08, hw - 0.08]) this.block(x, floorY + wallH / 2, z, 0.16, wallH, 0.34, this.mats.limestone);
+    // a conduit of light laid along the rib's inner edge, in the colour of
+    // the chamber the tunnel leads to (`this.glow`, set by path.js)
+    if (this.glow != null) {
+      const mat = this.glowMaterial(this.glow);
+      const arc = new THREE.Mesh(new THREE.TorusGeometry(hw - 0.165, 0.014, 6, 40, Math.PI), mat);
+      arc.position.set(0, floorY + wallH, z);
+      this.add(arc);
+      for (const x of [-hw + 0.165, hw - 0.165]) {
+        const strip = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, wallH - 0.3, 6), mat);
+        strip.position.set(x, floorY + wallH / 2 + 0.15, z);
+        this.add(strip);
+      }
+    }
+  }
+
+  glowMaterial(colour) {
+    this.glows ??= new Map();
+    if (!this.glows.has(colour)) {
+      const c = new THREE.Color(colour).multiplyScalar(2.2);
+      this.glows.set(colour, new THREE.MeshBasicMaterial({ color: c, toneMapped: false, fog: false }));
+    }
+    return this.glows.get(colour);
   }
 
   // a round pillar on a square base, with a capital; `broken` shortens it

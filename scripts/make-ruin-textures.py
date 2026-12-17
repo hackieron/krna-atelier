@@ -51,6 +51,8 @@ def blocks(rng, rows, min_w, max_w, bond=None):
     """Per-pixel distance to the nearest joint, a random value per block and
     a block id, for courses of blocks that wrap on both axes."""
     dist = np.zeros((N, N))
+    gx = np.zeros((N, N))  # distance to the nearest vertical joint
+    gy = np.zeros((N, N))  # and to the nearest horizontal one
     rnd = np.zeros((N, N))
     ids = np.zeros((N, N), dtype=np.int64)
     edges = np.linspace(0, N, rows + 1).astype(int)
@@ -79,10 +81,13 @@ def blocks(rng, rows, min_w, max_w, bond=None):
         ys = np.arange(y0, y1)
         dy = np.minimum(ys - y0, y1 - 1 - ys)
         dist[y0:y1] = np.minimum(dx[None, :], dy[:, None])
+        gx[y0:y1] = dx[None, :]
+        gy[y0:y1] = dy[:, None]
         vals = rng.uniform(0, 1, len(cuts))
         rnd[y0:y1] = vals[idx % len(cuts)][None, :]
         ids[y0:y1] = (next_id + idx % len(cuts))[None, :]
         next_id += len(cuts)
+    blocks.last = (gx, gy, rnd, ids, edges)
     return dist, rnd, ids
 
 
@@ -143,6 +148,46 @@ def masonry(rng, rows, min_w, max_w, bond, mortar, bevel, colours, mortar_col, s
     return albedo, height
 
 
+def circuit(rng, gx, gy, rnd, ids, edges):
+    """The ashlar's lost technology: glowing traces laid in its mortar joints,
+    with branches across some blocks and round vias where they end. A mask
+    (white = lit) that tiles with ashlar.webp, used as an emissive map."""
+    yy, xx = np.mgrid[0:N, 0:N]
+    out = np.zeros((N, N))
+    width = 1.6
+    # horizontal joints: lit in runs, chosen per stretch of each joint
+    seg = (xx // (N // 6)) + (yy // 8) * 7
+    pick = rng.uniform(0, 1, seg.max() + 1)[seg]
+    out = np.maximum(out, (gy < width) * (pick > 0.45))
+    # vertical joints of chosen blocks
+    vpick = rng.uniform(0, 1, ids.max() + 1)[ids]
+    out = np.maximum(out, (gx < width) * (vpick > 0.5))
+    # branches: a line across the middle of some blocks, stepping at 45 degrees
+    bpick = rng.uniform(0, 1, ids.max() + 1)[ids]
+    rows = np.searchsorted(edges, yy, side="right") - 1
+    mid = (edges[np.clip(rows, 0, len(edges) - 2)] + edges[np.clip(rows + 1, 0, len(edges) - 1)]) / 2
+    off = rng.uniform(-0.25, 0.25, ids.max() + 1)[ids] * (edges[1] - edges[0])
+    branch = np.abs(yy - (mid + off)) < width * 0.8
+    branch &= (gx > 10) & (bpick > 0.62)
+    branch &= gx < rng.uniform(40, 160, ids.max() + 1)[ids]
+    out = np.maximum(out, branch)
+    # vias: small rings dotted along the traces
+    for _ in range(140):
+        cy, cx = rng.integers(0, N, 2)
+        if out[cy, cx] < 0.5:
+            continue
+        d = np.hypot(((xx - cx + N / 2) % N) - N / 2, ((yy - cy + N / 2) % N) - N / 2)
+        out = np.maximum(out, ((d > 2.5) & (d < 5.5)) * 1.0)
+    # a soft halo so the glow reads at a distance
+    soft = out.copy()
+    for _ in range(3):
+        soft = (soft + np.roll(soft, 1, 0) + np.roll(soft, -1, 0) + np.roll(soft, 1, 1) + np.roll(soft, -1, 1)) / 5
+    mask = np.clip(out * 0.85 + soft * 0.6, 0, 1)
+    OUT.mkdir(parents=True, exist_ok=True)
+    Image.fromarray((mask * 255).astype(np.uint8), "L").save(OUT / "circuit.webp", quality=82, method=6)
+    print("wrote circuit")
+
+
 def main():
     rng = np.random.default_rng(1847)
 
@@ -159,6 +204,7 @@ def main():
         mortar_col=(112, 96, 74), soot=0.4,
     )
     save("ashlar", albedo, h, strength=5)
+    circuit(np.random.default_rng(2077), *blocks.last)
 
     albedo, h = masonry(
         rng, rows=3, min_w=0.28, max_w=0.52, bond=None, mortar=3, bevel=18,

@@ -1,22 +1,18 @@
 // The Gallery of Works: the projects. A step on the plate opens two trapdoors
 // in the ceiling; a scroll drops from each on its rope and unrolls in front
 // of you, inked with the project. Further on, the apps' screens are painted
-// on the walls as frescoes, each in a stone frame; click one to see it whole.
+// out of the air by two tesseract projectors (hologram.js); step onto a rune
+// or click one to power it, then click the hologram to browse every screen.
 import * as THREE from "three";
 import gsap from "gsap";
 import { projects } from "@/data.js";
-import { FONT_TITLE, fresco } from "../materials.js";
-import { scroll } from "./shared.js";
+import { FONT_TITLE } from "../materials.js";
+import { makeHologram } from "../hologram.js";
+import { scroll, runePlate } from "./shared.js";
 
 const shots = import.meta.glob("@/assets/shots/*/*.webp", { eager: true, import: "default" });
 export const shotSrc = (project, file) =>
   Object.entries(shots).find(([k]) => k.endsWith(`/${project}/${file}.webp`))?.[1];
-
-// three screens per project for the walls, picked for variety
-export const FRESCOES = {
-  inventory: ["01-my-items", "03-item-details", "05-discover"],
-  datemate: ["04-home", "07-explore-map", "20-plan-route"],
-};
 
 export function projectDraw(p) {
   return (t) => {
@@ -51,6 +47,7 @@ export async function build(ctx, z0) {
   const plate = kit.block(0, 0.03, zp, 1.3, 0.08, 1.3, mats.limestone);
   plate.matrixAutoUpdate = true;
   kit.block(0, 0.005, zp, 1.5, 0.01, 1.5, mats.iron);
+  const rune = runePlate(ctx, plate, { x0: -5.5, x1: 5.5, z0: z0 - 0.3, z1: z1 + 0.3, h: H });
 
   // trapdoors: two leaves each, hinged at the ceiling's edge of the hatch
   const zs = z0 - 6.6;
@@ -84,43 +81,46 @@ export async function build(ctx, z0) {
     );
   }
 
-  // frescoes: inventory on the left wall, DateMate on the right
-  const fz = [z0 - 11, z0 - 13.1, z0 - 15.2];
+  // the hologram projectors: Inventory on the left, DateMate on the right.
+  // Each answers to the rune plate where the visitor stands in front of it.
+  const zh = z0 - 13.2;
+  const holos = [];
   for (const [i, p] of projects.slice(0, 2).entries()) {
     const side = i === 0 ? -1 : 1;
-    const x = side * 5.45;
-    for (const [k, file] of FRESCOES[p.id].entries()) {
-      const src = shotSrc(p.id, file);
-      if (!src) continue;
-      const mat = await fresco(ctx.stone, src);
-      const panel = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 1.9), mat);
-      panel.position.set(x - side * 0.03, 1.85, fz[k]);
-      panel.rotation.y = -side * (Math.PI / 2);
-      ctx.scene.add(panel);
-      const caption = p.chapters.flatMap((c) => c.shots).find(([f]) => f === file)?.[1] ?? p.title;
-      ctx.readable(panel, `fresco:${p.id}:${file}`, mat, { src, caption, title: p.title });
-      // a stone frame
-      const fx = x - side * 0.06;
-      kit.block(fx, 1.85 + 1.05, fz[k], 0.12, 0.16, 1.25, mats.limestone);
-      kit.block(fx, 1.85 - 1.05, fz[k], 0.12, 0.16, 1.25, mats.limestone);
-      for (const dz of [-0.56, 0.56]) kit.block(fx, 1.85, fz[k] + dz, 0.12, 2.26, 0.14, mats.limestone);
-    }
-    kit.sconce(x, 3.4, z0 - 9.3, -side * (Math.PI / 2));
+    const shots = p.chapters.flatMap((c) =>
+      c.shots.map(([file, caption]) => ({ src: shotSrc(p.id, file), caption, chapter: c.title })).filter((s) => s.src),
+    );
+    const holo = makeHologram(ctx, {
+      base: ctx.models.base,
+      project: p,
+      shots,
+      colour: ctx.colour,
+      position: new THREE.Vector3(side * 2.6, 0, zh),
+      viewer: new THREE.Vector3(side * 2.6, 0, zh + 3.7),
+    });
+    holos.push(holo);
+    ctx.updaters.push((t, dt) => holo.update(t, dt));
+    ctx.readable(holo.centre, `holo:${p.id}`, {}, { title: p.title, gallery: holo, glyph: false });
+    holo.pad.traverse((o) => {
+      if (o.isMesh) ctx.readable(o, `power:${p.id}`, {}, { action: () => holo.power(), glyph: false });
+    });
+    kit.sconce(side * 5.5, 3.4, z0 - 9.3, -side * (Math.PI / 2));
   }
 
   const fire = (instant) => {
     const tl = gsap.timeline();
     tl.to(plate.position, { y: -0.015, duration: 0.18, ease: "power2.in", onStart: () => ctx.sound.click() });
+    const D = rune.lead(tl, instant);
     tl.call(() => {
       ctx.shake(0.45, 1.2);
       ctx.sound.rumble(1.4);
       for (const x of [-1.7, 1.7]) ctx.burst(new THREE.Vector3(x, 0, zs), { spread: 2.2, height: H - 0.1, count: 160 });
-    }, null, 0.35);
+    }, null, D + 0.35);
     for (const { hinge, side } of leaves) {
-      tl.to(hinge.rotation, { z: side * 1.7, duration: 0.7, ease: "bounce.out" }, 0.4);
+      tl.to(hinge.rotation, { z: side * 1.7, duration: 0.7, ease: "bounce.out" }, D + 0.4);
     }
     scrolls.forEach((s, i) => {
-      const at = 0.9 + i * 0.25;
+      const at = D + 0.9 + i * 0.25;
       tl.to(s.state, { y: s.target, duration: 1.0, ease: "back.out(1.6)", onUpdate: s.apply, onStart: () => ctx.sound.whoosh() }, at);
       tl.to(s.state, { open: 1, duration: 1.4, ease: "power2.out", onUpdate: s.apply, onStart: () => ctx.sound.unroll() }, at + 0.85);
     });
@@ -137,10 +137,14 @@ export async function build(ctx, z0) {
       { x: 0, z: zp + 0.05, pitch: 6, trap: true },
       { x: -1.7, z: zs + 3.6, pitch: 7, hint: "Click a scroll to read it" },
       { x: 1.7, z: zs + 3.6, pitch: 7 },
-      { x: -2.5, z: fz[1], yaw: 90, hint: "Click a fresco to see the screen" },
-      { x: 2.5, z: fz[1], yaw: -90 },
+      { x: -2.6, z: zh + 3.7, pitch: 14, hint: "A rune glows underfoot. Click the hologram to browse" },
+      { x: 2.6, z: zh + 3.7, pitch: 14 },
       { x: 0, z: z1 + 1.2 },
     ],
-    triggers: [{ at: 1, fire }],
+    triggers: [
+      { at: 1, fire },
+      { at: 4, fire: (instant) => holos[0].power(instant) },
+      { at: 5, fire: (instant) => holos[1].power(instant) },
+    ],
   };
 }

@@ -129,3 +129,72 @@ export async function scroll(ctx, { w, h, px = 1024, draw, id, position, rotatio
   if (id) ctx.readable(paper, id, material);
   return { group, state, apply, target: position.y + h / 2 + 0.2 };
 }
+
+// A rune ring laid into a pressure plate, in the chamber's colour. `lead(tl)`
+// flares it, sweeps the room with a laser grid, and returns how long that
+// takes, so a trap's own moves can start after it.
+let runeTex = null;
+function runeTexture() {
+  if (runeTex) return runeTex;
+  const c = document.createElement("canvas");
+  c.width = c.height = 256;
+  const g = c.getContext("2d");
+  g.strokeStyle = g.fillStyle = "#fff";
+  g.lineWidth = 6;
+  g.beginPath();
+  g.arc(128, 128, 118, 0, Math.PI * 2);
+  g.stroke();
+  g.lineWidth = 3;
+  g.beginPath();
+  g.arc(128, 128, 92, 0, Math.PI * 2);
+  g.stroke();
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    g.save();
+    g.translate(128 + Math.cos(a) * 105, 128 + Math.sin(a) * 105);
+    g.rotate(a + Math.PI / 2);
+    g.fillRect(-2, -8, 4, 16);
+    if (i % 3 === 0) g.fillRect(-7, -2, 14, 4);
+    g.restore();
+  }
+  g.lineWidth = 5;
+  g.beginPath();
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI * 2 - Math.PI / 2;
+    g.lineTo(128 + Math.cos(a) * 60, 128 + Math.sin(a) * 60);
+  }
+  g.closePath();
+  g.stroke();
+  g.beginPath();
+  g.arc(128, 128, 18, 0, Math.PI * 2);
+  g.fill();
+  runeTex = new THREE.CanvasTexture(c);
+  return runeTex;
+}
+
+export function runePlate(ctx, plate, bounds) {
+  const colour = new THREE.Color(ctx.colour ?? 0xffffff);
+  const mat = new THREE.MeshBasicMaterial({
+    map: runeTexture(),
+    color: colour.clone().multiplyScalar(1.8),
+    transparent: true,
+    opacity: 0.3,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    fog: false,
+    toneMapped: false,
+  });
+  const ring = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.15), mat);
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.set(0, 0.041, 0);
+  plate.add(ring);
+  return {
+    lead(tl, instant) {
+      tl.to(mat, { opacity: 1, duration: 0.25, ease: "power2.out" }, 0.15);
+      tl.to(mat, { opacity: 0.6, duration: 1.2 }, 0.5);
+      if (instant) return 0;
+      tl.call(() => ctx.scan(colour, bounds), null, 0.35);
+      return 1.9;
+    },
+  };
+}

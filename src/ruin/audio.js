@@ -8,6 +8,8 @@
 // - the wind outside, and a hum underground that tightens as you go deeper
 // - a whoosh when a fire catches, a rustle when a scroll unrolls
 // - a soft run of chimes as the stars gather
+// - the lost technology: a laser scan's sweep, a hologram's shimmer, a
+//   knight's servos waking, the drone's hum
 //
 // Every method is safe to call while the sound is off: it does nothing.
 export function makeSound() {
@@ -180,6 +182,23 @@ export function makeSound() {
       [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98].forEach((f, i) =>
         tone(f, { dur: 3.2, gain: 0.06, offset: i * 0.32 }),
       );
+    },
+    scan() {
+      tone(1800, { dur: 1.9, gain: 0.035, type: "sawtooth", to: 600 });
+      tone(2400, { dur: 0.08, gain: 0.05, type: "square", offset: 0.0 });
+      burst({ dur: 1.8, type: "bandpass", freq: 4000, q: 9, gain: 0.05, attack: 0.2, to: 1500 });
+    },
+    shimmer() {
+      [880, 1318.5, 1760, 2637].forEach((f, i) => tone(f, { dur: 1.6, gain: 0.03, type: "triangle", offset: i * 0.06 }));
+      burst({ dur: 1.2, type: "highpass", freq: 5000, q: 0.7, gain: 0.04, attack: 0.3 });
+    },
+    servo(i = 0) {
+      tone(140 + i * 12, { dur: 0.55, gain: 0.06, type: "sawtooth", to: 320 + i * 20 });
+      tone(90, { dur: 0.25, gain: 0.08, type: "square", offset: 0.5, to: 60 });
+    },
+    drone() {
+      tone(330, { dur: 0.9, gain: 0.05, type: "sine", to: 660 });
+      tone(495, { dur: 0.9, gain: 0.03, type: "sine", offset: 0.12, to: 990 });
     },
     ignite() {
       burst({ dur: 1.1, type: "bandpass", freq: 200, q: 0.8, gain: 0.6, attack: 0.05, to: 2200 });

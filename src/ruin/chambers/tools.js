@@ -6,7 +6,7 @@ import * as THREE from "three";
 import gsap from "gsap";
 import { stackLayers, skillGroups } from "@/data.js";
 import { carve, inlayIcon, FONT_TITLE, FONT_BODY, CARVE, GILT } from "../materials.js";
-import { icon, slab } from "./shared.js";
+import { icon, slab, runePlate } from "./shared.js";
 
 const R = 0.62;
 const H = 3.9;
@@ -67,6 +67,7 @@ export async function build(ctx, z0) {
   const plate = kit.block(0, 0.03, zp, 1.3, 0.08, 1.3, mats.limestone);
   plate.matrixAutoUpdate = true;
   kit.block(0, 0.005, zp, 1.5, 0.01, 1.5, mats.iron);
+  const rune = runePlate(ctx, plate, { x0: -5.5, x1: 5.5, z0: z0 - 0.3, z1: z1 + 0.3, h: 6 });
 
   const zc = z0 - 7.2;
   const xs = [-3.3, 0, 3.3];
@@ -119,13 +120,14 @@ export async function build(ctx, z0) {
   const fire = (instant) => {
     const tl = gsap.timeline();
     tl.to(plate.position, { y: -0.015, duration: 0.18, ease: "power2.in", onStart: () => ctx.sound.click() });
+    const D = rune.lead(tl, instant);
     tl.call(() => {
       ctx.shake(1.1, 3.2);
       ctx.sound.rumble(3.4);
       ctx.sound.grind(3.0);
       for (const x of xs) ctx.burst(new THREE.Vector3(x, 0, zc), { spread: 1.8, height: 5.9, count: 150 });
-    }, null, 0.4);
-    pillars.forEach((p, i) => tl.to(p.position, { y: 0, duration: 2.6, ease: "power2.out" }, 0.5 + i * 0.3));
+    }, null, D + 0.4);
+    pillars.forEach((p, i) => tl.to(p.position, { y: 0, duration: 2.6, ease: "power2.out" }, D + 0.5 + i * 0.3));
     if (instant) tl.progress(1);
     return tl;
   };
