@@ -22,5 +22,15 @@ export default defineConfig({
   resolve: { alias },
   // The one big chunk is Three.js for the live hero (about 640 KB, 160 KB
   // gzipped). It loads only when motion is allowed, after the page is up.
-  build: { chunkSizeWarningLimit: 700 },
+  // Two pages: the ruin walk (index.html, the home page) and the atelier,
+  // kept as the classic page (classic/index.html).
+  build: {
+    chunkSizeWarningLimit: 700,
+    rollupOptions: {
+      input: {
+        main: fileURLToPath(new URL("./index.html", import.meta.url)),
+        classic: fileURLToPath(new URL("./classic/index.html", import.meta.url)),
+      },
+    },
+  },
 });

@@ -1,0 +1,215 @@
+/* The ruin page's own styles. It does not use the taste kit: the page is one
+   full-screen canvas with a thin HUD over it, set in Cinzel (Roman
+   inscriptional capitals) and Cormorant Garamond, in bone and old gold on
+   soot. Nothing here hides content with display or visibility: what is out of
+   sight is clipped, faded or made inert, so a screen reader still finds it. */
+
+:root {
+  --bone: #eadfc8;
+  --bone-dim: #b9ab90;
+  --gold: #d2a95c;
+  --gold-deep: #9c7436;
+  --soot: #0b0806;
+  --soot-2: #17110c;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --title: "Cinzel", "Trajan Pro", Georgia, serif;
+  --body: "Cormorant Garamond", Garamond, Georgia, serif;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--soot); color: var(--bone); overflow: hidden; overscroll-behavior: none; }
+body { font-family: var(--body); font-size: 18px; line-height: 1.5; -webkit-font-smoothing: antialiased; touch-action: none; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+.ruin-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; }
+.ruin-vignette {
+  position: fixed; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 75% 70% at 50% 48%, transparent 55%, rgba(5, 3, 2, 0.72) 100%);
+}
+.ruin-fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity 0.45s var(--ease); z-index: 5; }
+.ruin-fade.is-on { opacity: 1; }
+
+/* --- HUD ------------------------------------------------------------------ */
+.ruin-hud {
+  position: fixed; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  inset: 0 0 auto 0; padding: max(18px, env(safe-area-inset-top)) clamp(16px, 3vw, 36px) 0;
+  pointer-events: none; transition: opacity 0.8s var(--ease);
+}
+.ruin-hud > * { pointer-events: auto; }
+body:not(.is-walking) .ruin-hud, body:not(.is-walking) .ruin-rail, body:not(.is-walking) .ruin-steps, body:not(.is-walking) .ruin-hint { opacity: 0; pointer-events: none; }
+.ruin-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.ruin-brand__mark {
+  font-family: var(--title); font-weight: 700; font-size: 13px; letter-spacing: 0.2em; color: var(--gold);
+  padding: 7px 8px 6px 10px; border: 1px solid color-mix(in oklab, var(--gold) 55%, transparent);
+}
+.ruin-brand__name { font-family: var(--title); font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--bone); text-shadow: 0 1px 8px #000; }
+.ruin-hud__actions { display: flex; align-items: center; gap: 10px; }
+.ruin-link {
+  font-family: var(--title); font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; text-decoration: none;
+  color: var(--bone-dim); padding: 10px 6px; text-shadow: 0 1px 8px #000;
+  background: linear-gradient(currentColor, currentColor) 50% 100% / 0 1px no-repeat;
+  transition: color 0.3s, background-size 0.4s var(--ease);
+}
+.ruin-link:hover { color: var(--bone); background-size: 100% 1px; }
+.ruin-sound {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px 0 10px; cursor: pointer;
+  border: 1px solid color-mix(in oklab, var(--bone) 25%, transparent); border-radius: 999px;
+  background: rgba(12, 8, 6, 0.55); backdrop-filter: blur(6px);
+  font-family: var(--title); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--bone-dim);
+  transition: border-color 0.3s, color 0.3s;
+}
+.ruin-sound:hover { border-color: var(--gold); color: var(--bone); }
+.ruin-icon { width: 20px; height: 20px; }
+.ruin-sound .ruin-icon__flame { opacity: 0.25; transition: opacity 0.3s; }
+.ruin-sound[aria-pressed="true"] { color: var(--gold); border-color: color-mix(in oklab, var(--gold) 60%, transparent); }
+.ruin-sound[aria-pressed="true"] .ruin-icon__flame { opacity: 1; animation: ruin-flick 1.4s infinite; }
+@keyframes ruin-flick { 0%, 100% { opacity: 1; } 40% { opacity: 0.75; } 60% { opacity: 0.95; } }
+
+.ruin-rail { position: fixed; z-index: 3; right: clamp(12px, 2.4vw, 32px); top: 50%; translate: 0 -50%; transition: opacity 0.8s var(--ease); }
+.ruin-rail ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; position: relative; }
+.ruin-rail ol::before { content: ""; position: absolute; right: 13px; top: 14px; bottom: 14px; width: 1px; background: color-mix(in oklab, var(--bone) 22%, transparent); }
+.ruin-rail button {
+  display: flex; align-items: center; justify-content: flex-end; gap: 12px; width: 100%; min-height: 34px; padding: 0;
+  background: none; border: 0; cursor: pointer; color: var(--bone-dim);
+}
+.ruin-rail__name {
+  font-family: var(--title); font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; text-shadow: 0 1px 8px #000;
+  opacity: 0; translate: 6px 0; transition: opacity 0.3s, translate 0.4s var(--ease);
+}
+.ruin-rail__num { position: relative; isolation: isolate; display: grid; place-items: center; width: 27px; height: 27px; font-family: var(--title); font-size: 9px; }
+.ruin-rail__num::before {
+  content: ""; position: absolute; inset: 4px; z-index: -1; rotate: 45deg;
+  border: 1px solid color-mix(in oklab, var(--bone) 30%, transparent); background: var(--soot);
+  transition: border-color 0.3s, background 0.3s;
+}
+.ruin-rail button:hover .ruin-rail__name, .ruin-rail button:focus-visible .ruin-rail__name, .ruin-rail button[aria-current="step"] .ruin-rail__name { opacity: 1; translate: 0 0; }
+.ruin-rail button[aria-current="step"] { color: var(--gold); }
+.ruin-rail button[aria-current="step"] .ruin-rail__num { color: var(--bone); }
+.ruin-rail button[aria-current="step"] .ruin-rail__num::before { border-color: var(--gold); background: color-mix(in oklab, var(--gold) 30%, var(--soot)); }
+.ruin-rail button.is-passed .ruin-rail__num::before { border-color: color-mix(in oklab, var(--gold) 55%, transparent); }
+
+.ruin-hint {
+  position: fixed; z-index: 3; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); translate: -50% 0; margin: 0;
+  font-family: var(--title); font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase; text-align: center;
+  color: var(--bone); text-shadow: 0 1px 10px #000, 0 0 2px #000; white-space: nowrap;
+  transition: opacity 0.6s var(--ease);
+}
+.ruin-hint.is-quiet { opacity: 0; }
+
+.ruin-steps { position: fixed; z-index: 3; left: clamp(12px, 2.4vw, 32px); bottom: max(20px, env(safe-area-inset-bottom)); display: grid; gap: 8px; transition: opacity 0.8s var(--ease); }
+.ruin-steps button {
+  display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer;
+  border: 1px solid color-mix(in oklab, var(--bone) 28%, transparent); border-radius: 50%;
+  background: rgba(12, 8, 6, 0.55); backdrop-filter: blur(6px); color: var(--bone);
+  transition: border-color 0.3s, scale 0.2s var(--ease);
+}
+.ruin-steps button:hover { border-color: var(--gold); }
+.ruin-steps button:active { scale: 0.92; }
+.ruin-steps button:disabled { opacity: 0.3; cursor: default; }
+.ruin-steps svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* --- intro ---------------------------------------------------------------- */
+.ruin-intro {
+  position: fixed; inset: 0; z-index: 4; display: grid; place-items: center; padding: 24px;
+  background: radial-gradient(ellipse at 50% 60%, rgba(30, 18, 10, 0.55), rgba(6, 4, 3, 0.92) 70%);
+  transition: opacity 1.2s var(--ease), visibility 0s linear 0s;
+}
+.ruin-intro.is-gone { opacity: 0; pointer-events: none; }
+.ruin-intro__inner { max-width: 640px; text-align: center; }
+.ruin-intro__eyebrow { font-family: var(--title); font-size: 12px; letter-spacing: 0.34em; text-transform: uppercase; color: var(--gold); margin: 0 0 22px; }
+.ruin-intro__title {
+  margin: 0; font-family: var(--title); font-weight: 700; font-size: clamp(34px, 6.4vw, 76px); line-height: 1.02; letter-spacing: 0.06em; text-transform: uppercase;
+  background: linear-gradient(180deg, #f6e7c5 10%, #d3a85c 55%, #8a6128 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 18px rgba(210, 140, 60, 0.25));
+}
+.ruin-intro__role { margin: 14px 0 0; font-family: var(--title); font-size: 13px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--bone-dim); }
+.ruin-intro__lede { margin: 26px auto 0; max-width: 34em; font-size: clamp(18px, 2.2vw, 21px); line-height: 1.5; color: var(--bone); }
+.ruin-intro__bar { width: min(280px, 70%); height: 1px; margin: 30px auto 0; background: color-mix(in oklab, var(--bone) 15%, transparent); overflow: hidden; }
+.ruin-intro__bar span { display: block; height: 100%; background: var(--gold); transform-origin: 0 50%; scale: 0 1; transition: scale 0.4s var(--ease); }
+.ruin-intro__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 24px; margin-top: 26px; }
+.ruin-enter {
+  display: inline-flex; align-items: center; gap: 12px; min-height: 54px; padding: 0 28px 0 22px; cursor: pointer;
+  border: 1px solid var(--gold); background: linear-gradient(180deg, rgba(210, 169, 92, 0.2), rgba(210, 169, 92, 0.05));
+  font-family: var(--title); font-weight: 700; font-size: 14px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--bone);
+  transition: background 0.3s, scale 0.2s var(--ease), box-shadow 0.4s;
+}
+.ruin-enter:not(:disabled):hover { background: linear-gradient(180deg, rgba(210, 169, 92, 0.4), rgba(210, 169, 92, 0.12)); box-shadow: 0 0 40px rgba(230, 150, 60, 0.3); }
+.ruin-enter:not(:disabled):active { scale: 0.97; }
+.ruin-enter:disabled { cursor: progress; border-color: color-mix(in oklab, var(--gold) 40%, transparent); color: var(--bone-dim); }
+.ruin-enter .ruin-icon { color: var(--gold); }
+.ruin-check { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-family: var(--title); font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--bone-dim); }
+.ruin-check input { width: 18px; height: 18px; accent-color: var(--gold); }
+.ruin-intro__keys { margin: 22px 0 0; font-size: 16px; font-style: italic; color: var(--bone-dim); }
+.ruin-intro__fallback { margin: 18px 0 0; color: var(--bone); }
+.ruin-intro:not([data-state="nogl"]) .ruin-intro__fallback { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.ruin-intro[data-state="nogl"] .ruin-intro__bar, .ruin-intro[data-state="nogl"] .ruin-intro__actions, .ruin-intro[data-state="nogl"] .ruin-intro__keys { opacity: 0.25; pointer-events: none; }
+.ruin-intro__classic { display: inline-block; margin-top: 14px; }
+
+/* --- reading card ---------------------------------------------------------- */
+.ruin-card {
+  width: min(640px, calc(100vw - 32px)); max-height: min(82vh, 900px); padding: 0; border: 0; overflow: auto;
+  color: #2b1a0e; background: #e9d9b4 url("/src/assets/ruin/parchment.webp") center / 700px;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.7), inset 0 0 80px rgba(110, 60, 20, 0.45);
+  opacity: 0; translate: 0 16px; transition: opacity 0.4s var(--ease), translate 0.5s var(--ease), overlay 0.4s allow-discrete, display 0.4s allow-discrete;
+}
+.ruin-card[open] { opacity: 1; translate: 0 0; }
+@starting-style { .ruin-card[open] { opacity: 0; translate: 0 16px; } }
+.ruin-card::backdrop { background: rgba(4, 2, 1, 0.6); backdrop-filter: blur(3px); }
+.ruin-card__close {
+  position: sticky; top: 10px; float: right; margin: 10px 10px 0 0; width: 40px; height: 40px; cursor: pointer;
+  border: 1px solid rgba(60, 30, 10, 0.35); border-radius: 50%; background: rgba(233, 217, 180, 0.8); font-size: 24px; line-height: 1; color: #4a2a12;
+}
+.ruin-card__body { padding: clamp(28px, 5vw, 48px); }
+.ruin-card__body h2, .ruin-card__body h3 { margin: 0 0 10px; font-family: var(--title); font-weight: 700; font-size: clamp(22px, 3vw, 28px); letter-spacing: 0.06em; line-height: 1.15; color: #6e2414; }
+.ruin-card__body p, .ruin-card__body li { font-size: 19px; line-height: 1.5; }
+.ruin-card__body ul { padding-left: 1.1em; }
+.ruin-card__body li::marker { content: "◆  "; color: #8a5a24; font-size: 0.7em; }
+.ruin-card__body .ruin-meta { font-family: var(--title); font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: #6b4a2a; }
+.ruin-card__body .ruin-tags { font-family: var(--title); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: #5a3a1c; border-top: 1px solid rgba(90, 50, 20, 0.3); padding-top: 12px; }
+.ruin-card__body a { color: #6e2414; }
+.ruin-card__body figure { margin: 0; text-align: center; }
+.ruin-card__body figure img { max-width: 100%; max-height: 62vh; border-radius: 18px; box-shadow: 0 10px 40px rgba(40, 20, 5, 0.45); }
+.ruin-card__body figcaption { margin-top: 14px; font-size: 19px; font-style: italic; }
+
+/* --- contact under the stars -------------------------------------------- */
+.ruin-contact {
+  position: fixed; z-index: 3; left: 50%; bottom: max(70px, calc(env(safe-area-inset-bottom) + 60px)); translate: -50% 12px;
+  width: min(560px, calc(100vw - 32px)); text-align: center; opacity: 0; pointer-events: none;
+  transition: opacity 1.2s var(--ease), translate 1.2s var(--ease);
+}
+.ruin-contact.is-open { opacity: 1; translate: -50% 0; pointer-events: auto; }
+.ruin-contact__eyebrow { margin: 0; font-family: var(--title); font-size: 11px; letter-spacing: 0.34em; text-transform: uppercase; color: var(--gold); }
+.ruin-contact__title { margin: 6px 0 12px; font-family: var(--title); font-size: 22px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 700; }
+.ruin-contact ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; }
+.ruin-contact a { font-size: 20px; text-decoration: none; color: var(--bone); text-shadow: 0 0 14px rgba(255, 210, 140, 0.5); background: linear-gradient(var(--gold), var(--gold)) 50% 100% / 0 1px no-repeat; transition: background-size 0.4s var(--ease), color 0.3s; }
+.ruin-contact a:hover { color: #fff3d6; background-size: 100% 1px; }
+.ruin-contact__again { display: flex; justify-content: center; gap: 22px; margin-top: 16px; }
+.ruin-contact__again button, .ruin-contact__again a { background: none; border: 0; cursor: pointer; padding: 8px 4px; font-family: var(--title); font-size: 11px !important; letter-spacing: 0.24em; text-transform: uppercase; color: var(--bone-dim) !important; text-shadow: none !important; }
+
+.ruin-clip { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* --- the text, for screen readers and search engines ---------------------- */
+.ruin-text { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ruin-text:focus-within { position: fixed; inset: 0; z-index: 6; width: auto; height: auto; margin: 0; padding: 40px; overflow: auto; clip: auto; white-space: normal; background: var(--soot); }
+.ruin-noscript { position: fixed; inset: auto 0 40px; z-index: 6; text-align: center; }
+
+@media (max-width: 640px) {
+  .ruin-brand__name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .ruin-rail { top: calc(max(18px, env(safe-area-inset-top)) + 54px); right: auto; left: 50%; translate: -50% 0; }
+  .ruin-rail ol { display: flex; gap: 2px; }
+  .ruin-rail ol::before { left: 14px; right: 14px; top: 50%; bottom: auto; width: auto; height: 1px; }
+  .ruin-rail button { min-height: 32px; }
+  .ruin-rail__name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .ruin-rail__num { width: 30px; height: 30px; font-size: 8px; }
+  .ruin-hud__actions { gap: 4px; }
+  .ruin-sound__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .ruin-sound { padding: 0 10px; }
+  .ruin-hint { font-size: 10px; letter-spacing: 0.18em; bottom: max(34px, env(safe-area-inset-bottom)); max-width: 62vw; white-space: normal; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

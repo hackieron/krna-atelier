@@ -560,6 +560,7 @@ function Footer({ asset }) {
           </div>
           <div className="footer__legal">
             <span>&copy; 2026 {profile.name}</span>
+            <a href="%BASE_URL%">Walk the ruin</a>
             <a href={ORIGINAL}>The original edition</a>
             <span className="credits">Product names and logos are trademarks of their owners</span>
           </div>

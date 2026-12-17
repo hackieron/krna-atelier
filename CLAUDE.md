@@ -2,24 +2,26 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-The atelier edition of Kier Russel Albania's portfolio: one static page, written in React and prerendered to plain HTML by Vite, on the tasteskill kit, with a procedural Three.js phone in the hero. `README.md` describes every part. Read it before changing a section. The original portfolio is a separate repository (hackieron/krna-portfolio) and is not touched from here.
+The atelier edition of Kier Russel Albania's portfolio. Two static pages, written in React and prerendered to plain HTML by Vite: the home page (`index.html`) is **the ruin**, a first-person Three.js walk through a torch-lit ruin; the atelier page, on the tasteskill kit with a procedural Three.js phone in the hero, is kept as the classic page (`classic/index.html`). `README.md` describes every part. Read it before changing a section. The original portfolio is a separate repository (hackieron/krna-portfolio) and is not touched from here.
 
 ## Commands
 
 ```bash
 npm install
-npm run dev       # http://localhost:5173/krna-atelier/ (note the base path)
+npm run dev       # http://localhost:5173/krna-atelier/ (the ruin) and /krna-atelier/classic/
 npm run lint      # ESLint (flat config)
 npm run build     # vite build -> dist/
 npm run preview
 ```
 
-There is no test suite. Before pushing, run `npm run lint` and `npm run build`. To check a visual change, use the tasteskill skill's scripts (`.claude/skills/design-taste-frontend`). Build with `BASE_PATH= npm run build`, then arm and run its gate:
+There is no test suite. Before pushing, run `npm run lint` and `npm run build`. To check a visual change, use the tasteskill skill's scripts (`.claude/skills/design-taste-frontend`). The gate is for the classic page. Build with `BASE_PATH= npm run build`, then arm and run it:
 
 ```bash
-node .claude/skills/design-taste-frontend/scripts/gate.mjs --start dist/index.html --root dist --kind software --category "full stack software developer for web and mobile apps" --primary "Get in touch"
-node .claude/skills/design-taste-frontend/scripts/gate.mjs dist/index.html
+node .claude/skills/design-taste-frontend/scripts/gate.mjs --start dist/classic/index.html --root dist --kind software --category "full stack software developer for web and mobile apps" --primary "Get in touch"
+node .claude/skills/design-taste-frontend/scripts/gate.mjs dist/classic/index.html
 ```
+
+To check the ruin, run `npm run preview` and drive it in Playwright's Chromium with `--use-angle=swiftshader` (it needs WebGL 2). To change its textures, run `python3 scripts/make-ruin-textures.py`.
 
 To change the 3D stills, run the dev server, then `node scripts/render-atelier.cjs [plate ...]` and `python3 scripts/make-atelier-art.py`.
 
@@ -37,7 +39,8 @@ If the push to `main` is rejected (for example by branch protection) or a merge 
 ## Architecture
 
 - **Content** is `src/data.js`, carried over unchanged from the original portfolio. `src/copy.js` adds only the layout's own words (headings, chapters, alt text). Change facts in `data.js`, and tell the owner that the original portfolio's copy needs the same change.
-- **Markup** is `src/Atelier.jsx`. `scripts/vite-atelier.js` calls `src/render.jsx` and puts the result in `index.html`'s `<!--atelier:body-->` marker before Vite processes the HTML. Asset paths are written from the root (`/src/assets/...`, `/icons/...`) and Vite adds the base and hashes them. No React reaches the browser.
+- **The ruin** is `src/Ruin.jsx` (markup, HUD and the full content as clipped text) and `src/ruin/` (`world.js` the engine, `path.js` the walk, `chambers/` one module per chamber with its steps and trap, `materials.js` the carving). The README lists every module. Its words all come from `data.js`.
+- **Markup** is `src/Atelier.jsx` (the classic page). `scripts/vite-atelier.js` calls `src/render.jsx` and puts the result in `classic/index.html`'s `<!--atelier:body-->` marker before Vite processes the HTML (and `src/ruin/render.jsx` into `index.html`'s `<!--ruin:body-->`). Asset paths are written from the root (`/src/assets/...`, `/icons/...`) and Vite adds the base and hashes them. No React reaches the browser.
 - **The kit** in `public/kit/` (tasteskill's system, motion, layout and moments) supplies the grid, type, nav, footer, buttons, hover layer, the hero entrance and the two dealt moments. Never edit the kit's files to clear a check. Page-specific rules go in `src/atelier.css`. A FAIL judged false goes in `.taste-skill/waivers.json` with its reason, five at most.
 - **Motion** is the kit's, plus `src/main.js` (nav scroll-spy, phone and tablet section sizing, the footer clock) and `src/hero.js` (the live lineup, loaded only when motion is allowed and WebGL 2 exists).
 - **The phone**: `art/3d/phone/src/createObjectModel.ts` is the img2threejs factory, generated from `object-sculpt-spec.json`; don't hand-edit it. `src/phone/dress.js` dresses it and `src/phone/scenes.js` composes it. `art/3d/phone/plates/` is the dev-only stage the stills are rendered from.

@@ -4,6 +4,8 @@ The atelier edition of Kier Russel Albania's portfolio: a full stack developer i
 
 Live site: https://hackieron.github.io/krna-atelier/
 
+The home page is **the ruin**: a first-person walk through a torch-lit ruin, where every scroll is a step, harmless traps open the portfolio carved in stone, and the contact is written in the stars at the way out. The atelier page is kept as the classic page at [/classic/](https://hackieron.github.io/krna-atelier/classic/), which is also where a browser without WebGL 2 is sent.
+
 It has the same content as the original portfolio, [hackieron/krna-portfolio](https://github.com/hackieron/krna-portfolio), which stays as it was. The footer links back to it.
 
 ## Develop
@@ -42,6 +44,28 @@ npm run preview
   - It loads `src/scene.js`: small bronze, champagne, espresso and pearl objects behind the page (one of them a drop of liquid metal). Each is pinned to a quiet spot in its section, scrolls at its own depth, and is pushed aside by the pointer. Its `PLAN` sets where each one sits.
 - **The design system** is the tasteskill kit in `public/kit/`: grid, type scale, nav, footer, buttons, the hover layer, the hero's entrance and two scroll moments (DateMate's photo chapters and the Inventory picture that develops in). The real tool icons are in `public/icons/`.
 
+## The ruin (the home page)
+
+`index.html` with `src/Ruin.jsx` (the markup, prerendered by the same plugin through `<!--ruin:body-->`) and `src/ruin/`:
+
+- `main.js` checks for WebGL 2, wires the sound switches and loads the world behind the intro screen; "Light the torch" starts the walk.
+- `world.js` is the renderer, the scene, the walk and the frame loop. Bloom and a grain pass on fast machines, three quality tiers that step down by themselves.
+- `path.js` puts the chambers in order along -z, joined by brick tunnels, and lists every step. Each chamber in `chambers/` builds itself and returns its steps and its trap:
+  - `threshold.js`: dusk, a temple front with the name gilded on the lintel
+  - `tablets.js`: two tablets of the law with the intro and the figures
+  - `service.js`: a pressure plate sinks two stones to show the jobs
+  - `works.js`: trapdoors drop the projects as scrolls; the app screens are frescoes
+  - `tools.js`: three pillars rise with the stack's logos inlaid; a slab lists the rest
+  - `shrine.js`: five assistants' plaques, their braziers catching in their colours
+  - `exit.js`: a stair up into the night, where `sky.js` gathers the stars into the contact
+- `materials.js` carves text into stone (a groove mask turned into a normal map, with gold leaf and enamel inlays), inks the scrolls and paints the frescoes, all from `src/data.js` at load time.
+- `corridor.js` is the building kit; `torch.js` the gloved hand and torch; `fire.js` the flames, embers and dust; `audio.js` the synthesised sound (off until the visitor turns it on).
+- `hud.js` and `controls.js`: the rail, hints, reading card, contact panel; wheel, keys, swipes and clicks.
+
+Everything carved is also in the page as plain text, clipped out of sight but never hidden, so screen readers and search engines read all of it; the reading card shows those same articles.
+
+The stone, brick, floor and parchment textures are drawn from noise by `scripts/make-ruin-textures.py` (numpy and Pillow) into `src/assets/ruin/`. Nothing is downloaded.
+
 ## The 3D phone
 
 The phone is a procedural Three.js model rebuilt from `art/devices.webp` with the img2threejs skill. No 3D files were downloaded and no mesh services were used. `art/3d/phone/` holds the whole run, and its README tells that story.
@@ -64,7 +88,7 @@ python3 scripts/make-atelier-art.py           # -> src/assets/atelier/*.webp, ea
 
 ## Checks
 
-The page was built with the tasteskill skill (`.claude/skills/design-taste-frontend`). It is declared `site-kind` software (`page-type` service), because its 3D layer is the kind of effect the skill keeps for software pages. `.taste-skill/waivers.json` lists the five findings judged false, each with its reason:
+The checks below are for the classic page (`classic/index.html`); the ruin is one canvas and doesn't use the kit. The classic page was built with the tasteskill skill (`.claude/skills/design-taste-frontend`). It is declared `site-kind` software (`page-type` service), because its 3D layer is the kind of effect the skill keeps for software pages. `.taste-skill/waivers.json` lists the five findings judged false, each with its reason:
 
 - three are Three.js's own shader code, which the checker reads as GLSL names;
 - one is the phone number, which is the owner's own;
