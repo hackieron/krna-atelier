@@ -37,32 +37,44 @@ export function mount({ scene, sky, sprites }) {
   let t = 0;
   let last = performance.now();
   let acc = 0;
+  // the step is never below zero (a frame's timestamp can come before the
+  // last performance.now()), and the next frame is asked for whatever a
+  // frame does, so one bad frame cannot stop the pictures
+  let warned = false;
   function frame(now) {
-    const dt = Math.min(0.1, (now - last) / 1000);
+    requestAnimationFrame(frame);
+    const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
     last = now;
     acc += dt;
     if (acc >= 1 / FPS && !document.hidden) {
-      const step = acc;
-      acc = 0;
-      t += step;
-      if (scene && visible.has(scene)) {
-        if (torches && embers.length < 40 && Math.random() < 0.6) {
-          const x = torches.torches[Math.random() < 0.5 ? 0 : 1];
-          embers.push({ x: x + (Math.random() - 0.5) * 0.01, y: torches.top, vx: (Math.random() - 0.5) * 0.01, vy: -0.05 - Math.random() * 0.06, life: 1 + Math.random() });
-        }
-        for (let k = embers.length - 1; k >= 0; k--) {
-          const e = embers[k];
-          e.x += e.vx * step + Math.sin(t * 3 + k) * 0.0008;
-          e.y += e.vy * step;
-          e.life -= step * 0.7;
-          if (e.life <= 0) embers.splice(k, 1);
-        }
-        torches = drawThreshold(scene, t, embers);
+      try {
+        draw();
+      } catch (e) {
+        if (!warned) console.warn("classic: fx frame", e);
+        warned = true;
       }
-      if (sky && skyCanvas && visible.has(skyCanvas)) sky.draw(t, step);
-      for (const c of moving) if (visible.has(c)) drawSprite(c, t);
     }
-    requestAnimationFrame(frame);
+  }
+  function draw() {
+    const step = acc;
+    acc = 0;
+    t += step;
+    if (scene && visible.has(scene)) {
+      if (torches && embers.length < 40 && Math.random() < 0.6) {
+        const x = torches.torches[Math.random() < 0.5 ? 0 : 1];
+        embers.push({ x: x + (Math.random() - 0.5) * 0.01, y: torches.top, vx: (Math.random() - 0.5) * 0.01, vy: -0.05 - Math.random() * 0.06, life: 1 + Math.random() });
+      }
+      for (let k = embers.length - 1; k >= 0; k--) {
+        const e = embers[k];
+        e.x += e.vx * step + Math.sin(t * 3 + k) * 0.0008;
+        e.y += e.vy * step;
+        e.life -= step * 0.7;
+        if (e.life <= 0) embers.splice(k, 1);
+      }
+      torches = drawThreshold(scene, t, embers);
+    }
+    if (sky && skyCanvas && visible.has(skyCanvas)) sky.draw(t, step);
+    for (const c of moving) if (visible.has(c)) drawSprite(c, t);
   }
   requestAnimationFrame(frame);
 

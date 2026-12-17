@@ -39,6 +39,10 @@ function memo(key, make) {
   return cache.get(key);
 }
 
+// a frame from a list by any whole number, negative ones included (in JS,
+// -1 % 2 is -1, which picks nothing)
+export const pick = (list, n) => list[((Math.floor(n) % list.length) + list.length) % list.length];
+
 function canvas(w, h) {
   const c = document.createElement("canvas");
   c.width = w;
@@ -161,7 +165,7 @@ const FLAMES = [
 ];
 // a torch's or a brazier's flame, its foot centred on (x, y); frame by time
 export function flame(ctx, x, y, t, big = false) {
-  const f = FLAMES[Math.floor(t * 9) % 3];
+  const f = pick(FLAMES, t * 9);
   const pal = { ...FIRE, R: FIRE.r };
   if (!big) return paint(ctx, f, pal, x - 2, y - 7);
   // twice the height, same width plus a lick either side
@@ -195,7 +199,7 @@ const BRAZIER = [
 ];
 // a brazier, 12 by 10, its top left at (x, y), cold or lit
 export function brazier(ctx, x, y, lit, t) {
-  paint(ctx, BRAZIER, { k: INK, g: "#9c7436", d: "#3d3128", c: lit ? (Math.floor(t * 6) % 2 ? "#ff8a3c" : "#ffb43a") : "#2a211a" }, x, y);
+  paint(ctx, BRAZIER, { k: INK, g: "#9c7436", d: "#3d3128", c: lit ? pick(["#ffb43a", "#ff8a3c"], t * 6) : "#2a211a" }, x, y);
   if (lit) {
     flame(ctx, x + 4, y + 1, t);
     flame(ctx, x + 7, y + 1, t + 0.17);
@@ -274,7 +278,7 @@ const DRONE = [
   [".k.......k.", "...kkkkk...", "..kMMMMMk..", ".kmmcCcmmk.", "..kmmmmmk..", "...kdddk...", "....kck...."],
 ];
 export function drone(ctx, x, y, t, colour = "#22e8ff") {
-  paint(ctx, DRONE[Math.floor(t * 14) % 2], { k: INK, M: "#c9ced4", m: "#7d838b", d: "#4c5159", c: colour, C: "#ffffff" }, x, y);
+  paint(ctx, pick(DRONE, t * 14), { k: INK, M: "#c9ced4", m: "#7d838b", d: "#4c5159", c: colour, C: "#ffffff" }, x, y);
 }
 
 const PROJECTOR = [

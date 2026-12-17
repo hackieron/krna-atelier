@@ -27,7 +27,7 @@
 // up by a whole number with smoothing off. The light is 2D too: a darkness
 // layer with stepped holes cut for the torch, the sconces and the
 // technology, and their colours added back on top.
-import { hero as heroSprites, torch, flame, brazier, knight, drone, projector, tablet, pillar, plate, temple, star, INK } from "./sprites.js";
+import { hero as heroSprites, pick, torch, flame, brazier, knight, drone, projector, tablet, pillar, plate, temple, star, INK } from "./sprites.js";
 import { COLOURS, ROMAN } from "@/ruin/colours.js";
 import { workflow } from "@/data.js";
 import wallUrl from "@/assets/classic/wall.png";
@@ -441,10 +441,10 @@ export function mountDungeon(root, opts) {
     const x = Math.round(me.x - 8);
     const y = Math.round(me.y - 24);
     let img;
-    if (me.climb) img = sprites.climb[Math.floor(me.dist / 4) % 2];
+    if (me.climb) img = pick(sprites.climb, me.dist / 4);
     else if (!me.ground) img = sprites.jump;
-    else if (me.still > 0.18) img = sprites.idle[Math.floor(t * 1.6) % 2];
-    else img = sprites.walk[Math.floor(me.dist / 3) % 4];
+    else if (me.still > 0.18) img = pick(sprites.idle, t * 1.6);
+    else img = pick(sprites.walk, me.dist / 3);
     if (me.face > 0 || me.climb) ctx.drawImage(img, x, y);
     else {
       ctx.save();
@@ -640,13 +640,31 @@ export function mountDungeon(root, opts) {
   }
 
   // --- the loop --------------------------------------------------------------
+  //
+  // A frame's timestamp can be a little earlier than the moment the loop was
+  // started (performance.now() in kick), so the step is never let below
+  // zero. And whatever happens inside a frame, the next one is still asked
+  // for: one bad frame must never leave the dungeon black.
 
   let t = 0;
   let last = performance.now();
   let raf = 0;
+  let warned = false;
   function frame(now) {
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const dt = clamp((now - last) / 1000, 0, 0.05);
     last = now;
+    raf = 0;
+    try {
+      step(dt);
+    } catch (e) {
+      if (!warned) console.warn("classic: dungeon frame", e);
+      warned = true;
+    }
+    const busy = playing || Math.abs(target - me.u) > 0.0005 || !reduced;
+    if (busy && !document.hidden) raf = requestAnimationFrame(frame);
+  }
+  function step(dt) {
+    if (!vw || !vh) return; // not laid out yet
     t += dt;
     if (playing) play(dt);
     else walkTo(target, dt);
@@ -689,9 +707,6 @@ export function mountDungeon(root, opts) {
     out.imageSmoothingEnabled = false;
     out.clearRect(0, 0, view.width, view.height);
     out.drawImage(buf, 0, 0, view.width, view.height);
-
-    const busy = playing || Math.abs(target - me.u) > 0.0005 || !reduced;
-    raf = busy && !document.hidden ? requestAnimationFrame(frame) : 0;
   }
   const kick = () => {
     if (!raf && !document.hidden) {
