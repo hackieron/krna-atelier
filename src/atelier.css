@@ -115,7 +115,35 @@
 .fx-on .hero__head, .fx-on .hero__stage { translate: 0 var(--fx-hy, 0px); }
 
 /* photographs sit a little large in their frames so they can move slower than the page */
-.fx-on :is(.atelier-photo, .close__media) > img { translate: 0 var(--fx-py, 0%); scale: var(--fx-ps, 1.1); }
+.fx-on :is(.atelier-photo, .close__media) > img { translate: var(--fx-tx, 0px) calc(var(--fx-py, 0%) + var(--fx-ty, 0px)); scale: var(--fx-ps, 1.1); }
+
+/* rows that rise into view do it by translate, so they can still tilt by transform */
+.fx-rise { translate: 0 var(--fx-up, 0px); }
+
+/* depth: an element tilted towards the pointer, its shadow falling away from it */
+.fx-tilt {
+  transform: perspective(1000px) rotateX(var(--fx-rx, 0deg)) rotateY(var(--fx-ry, 0deg));
+  transform-style: preserve-3d; will-change: transform;
+}
+:is(.atelier-photo, .close__media).fx-tilt {
+  box-shadow: calc(var(--fx-tx, 0px) * -2) calc(var(--fx-ty, 0px) * -2 + 24px) 48px -24px rgb(30 26 22 / 0.35);
+}
+.fx-glare {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; mix-blend-mode: soft-light;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgb(255 248 235 / 0.75), transparent 55%);
+}
+
+/* the buttons are keys: an espresso or champagne edge under them that the
+   kit's 1px step and press ride on */
+.fx-on .btn--primary {
+  box-shadow: 0 4px 0 0 color-mix(in oklab, var(--action) 62%, black), 0 14px 22px -12px rgb(30 26 22 / 0.5);
+}
+.fx-on .btn--primary:hover { box-shadow: 0 5px 0 0 color-mix(in oklab, var(--action) 62%, black), 0 18px 26px -12px rgb(30 26 22 / 0.55); }
+.fx-on .btn--primary:active { box-shadow: 0 1px 0 0 color-mix(in oklab, var(--action) 62%, black), 0 6px 10px -8px rgb(30 26 22 / 0.5); }
+
+/* the 3D objects behind the page (scene.js): one canvas.layer per section, which the kit places */
+.atelier-layer { pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
+.atelier-layer.is-live { opacity: 1; }
 .fx-on :is(.atelier-photo, .close__media) > img.is-liquid { filter: url(#fx-liquid); }
 .fx-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 

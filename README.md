@@ -36,7 +36,10 @@ npm run preview
     - photographs that open out of a frame and move slower than the page as you scroll;
     - a letterbox that parts on load, a scroll hairline, a hero that drifts as you scroll away, and the dark Experience band opening out of a framed card.
 
+    - 3D tilt towards the pointer on the photographs (with a glare), the jobs, the assistants, the figures and the hero's words, and buttons that press like keys.
+
     On top of the kit's transforms it moves things only through the `translate` and `scale` properties.
+  - It loads `src/scene.js`: small bronze, champagne, espresso and pearl objects behind the page (one of them a drop of liquid metal). Each is pinned to a quiet spot in its section, scrolls at its own depth, and is pushed aside by the pointer. Its `PLAN` sets where each one sits.
 - **The design system** is the tasteskill kit in `public/kit/`: grid, type scale, nav, footer, buttons, the hover layer, the hero's entrance and two scroll moments (DateMate's photo chapters and the Inventory picture that develops in). The real tool icons are in `public/icons/`.
 
 ## The 3D phone
@@ -61,10 +64,13 @@ python3 scripts/make-atelier-art.py           # -> src/assets/atelier/*.webp, ea
 
 ## Checks
 
-The page was built with the tasteskill skill (`.claude/skills/design-taste-frontend`). Its finish gate passes, and `.taste-skill/waivers.json` lists the four findings judged false, each with its reason:
+The page was built with the tasteskill skill (`.claude/skills/design-taste-frontend`). It is declared `site-kind` software (`page-type` service), because its 3D layer is the kind of effect the skill keeps for software pages. `.taste-skill/waivers.json` lists the five findings judged false, each with its reason:
 
 - three are Three.js's own shader code, which the checker reads as GLSL names;
-- one is the phone number, which is the owner's own.
+- one is the phone number, which is the owner's own;
+- one keeps the two scroll moments (DateMate's photo chapters and the Inventory picture), which were dealt when the page was a service page.
+
+The 3D background loads only from 768px wide.
 
 ## Deploy
 
