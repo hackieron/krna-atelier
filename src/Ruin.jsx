@@ -5,6 +5,10 @@
 // - the HUD: my name, the classic page, the switch between the path and
 //   free roam, the sound torch, the rail of chambers, the hint line, and step
 //   buttons for touch and keyboard
+// - down the left side, the keys (each lights up while it is held) and the
+//   minimap under them; the full map (the atlas) opens over the walk, with
+//   the chambers to go to, what has been found and a legend
+// - the crosshair and the "click to look" prompt for free roam with a mouse
 // - the intro screen with its load bar, the choice of how to walk (the path,
 //   by scrolling, or free roam, with the keys) and the "Light the torch"
 //   button
@@ -15,6 +19,39 @@
 import { profile, stats, experience, projects, stackLayers, skillGroups, workflow } from "./data.js";
 
 const CHAMBERS = ["Threshold", "Tablets", "Service", "Works", "Tools", "Shrine", "Sky"];
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
+// what each chamber holds, for the full map's list
+const HOLDS = [
+  "My name over the door",
+  "Who I am, and the figures",
+  "Where I have worked",
+  "The projects and their apps",
+  "The stack",
+  "How I work",
+  "Write to me",
+];
+
+// a keycap's arrow, pointing up and turned as needed
+const Arrow = ({ turn = 0 }) => (
+  <svg viewBox="0 0 16 16" aria-hidden="true" style={{ rotate: `${turn}deg` }}>
+    <path d="M8 13V3.5M4 7l4-4 4 4" />
+  </svg>
+);
+
+// the full map's legend, each with its mark as the map draws it
+const LEGEND = [
+  ["You, and what you can see", <path key="i" d="M14 8 3 13l3-5-3-5z" fill="#f6dc9e" stroke="#140d08" />],
+  ["The path", <path key="i" d="M1 8h14" stroke="#d2a95c" strokeDasharray="0.1 3.4" strokeLinecap="round" strokeWidth="2" />],
+  ["A trap, still set", <g key="i"><rect x="3" y="3" width="10" height="10" fill="#3a2e23" stroke="rgba(234,223,200,.5)" /><circle cx="8" cy="8" r="3" fill="none" stroke="rgba(234,223,200,.5)" /></g>],
+  ["A trap that has gone off", <g key="i"><rect x="3" y="3" width="10" height="10" fill="rgba(255,180,58,.3)" stroke="#ffb43a" /><circle cx="8" cy="8" r="3" fill="none" stroke="#ffb43a" /></g>],
+  ["Something to read", <path key="i" d="M8 3l5 5-5 5-5-5z" fill="#120d09" stroke="#d2a95c" />],
+  ["Read already", <path key="i" d="M8 3l5 5-5 5-5-5z" fill="#d2a95c" stroke="#d2a95c" />],
+  ["A brazier", <g key="i"><circle cx="8" cy="8" r="6" fill="rgba(255,138,60,.35)" /><circle cx="8" cy="8" r="2" fill="#ff8a3c" /></g>],
+  ["A pillar", <circle key="i" cx="8" cy="8" r="4.5" fill="#5d4c3a" stroke="rgba(234,223,200,.6)" />],
+  ["A knight, in its colour", <circle key="i" cx="8" cy="8" r="4.5" fill="#b48cff" stroke="#140d08" />],
+  ["A hologram projector", <g key="i"><circle cx="8" cy="8" r="5" fill="#3a3f45" stroke="#22e8ff" strokeWidth="1.5" /><circle cx="8" cy="8" r="1.5" fill="#22e8ff" /></g>],
+  ["The drone", <g key="i"><circle cx="8" cy="8" r="6" fill="rgba(34,232,255,.25)" /><circle cx="8" cy="8" r="2.2" fill="#f2f7ff" /></g>],
+];
 
 const TorchIcon = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true" className="ruin-icon">
@@ -66,7 +103,51 @@ export default function Ruin({ classic }) {
 
       <p className="ruin-hint" aria-live="polite" data-hint />
 
+      <div className="ruin-aim" aria-hidden="true" />
+      <p className="ruin-lockhint" aria-hidden="true">
+        <span className="ruin-lockhint__main">Click to look around</span>
+        <span className="ruin-lockhint__sub">The mouse turns your head. Esc lets it go</span>
+      </p>
+
+      <aside className="ruin-side" aria-label="Keys and map">
+        <div className="ruin-keys" aria-hidden="true">
+          <div className="ruin-keys__set">
+            <span className="ruin-key ruin-key--up" data-key="KeyW">W</span>
+            <span className="ruin-key" data-key="KeyA">A</span>
+            <span className="ruin-key" data-key="KeyS">S</span>
+            <span className="ruin-key" data-key="KeyD">D</span>
+          </div>
+          <div className="ruin-keys__set">
+            <span className="ruin-key ruin-key--up" data-key="ArrowUp"><Arrow /></span>
+            <span className="ruin-key" data-key="ArrowLeft"><Arrow turn={-90} /></span>
+            <span className="ruin-key" data-key="ArrowDown"><Arrow turn={180} /></span>
+            <span className="ruin-key" data-key="ArrowRight"><Arrow turn={90} /></span>
+          </div>
+          <span className="ruin-key ruin-key--wide" data-key="Shift">Shift</span>
+          <p className="ruin-keys__note" data-keys-note>Scroll to walk</p>
+        </div>
+
+        <section className="ruin-map" aria-label="Map">
+          <div className="ruin-map__head">
+            <p className="ruin-map__where">
+              <span data-map-num>I</span> <span data-map-name>Threshold</span>
+            </p>
+            <button type="button" className="ruin-map__open" data-map-open aria-label="Open the full map">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9" /></svg>
+            </button>
+          </div>
+          <canvas className="ruin-map__canvas" aria-hidden="true" data-map-mini />
+          <p className="ruin-map__foot">
+            <span><kbd>M</kbd> full map</span>
+            <span data-map-tally />
+          </p>
+        </section>
+      </aside>
+
       <div className="ruin-steps">
+        <button type="button" className="ruin-steps__map" data-map-open aria-label="Open the map">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4l4-1.5 4 1.5 4-1.5v9.5L10 13.5 6 12l-4 1.5zM6 2.5V12M10 4v9.5" /></svg>
+        </button>
         <button type="button" data-step="1" aria-label="Step forward">
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10.5 8 5.5l5 5" /></svg>
         </button>
@@ -101,8 +182,8 @@ export default function Ruin({ classic }) {
                 <input type="radio" name="ruin-way" value="free" data-way />
                 <span className="ruin-way__name">Roam free</span>
                 <span className="ruin-way__how" data-touch="Hold the arrow to walk, and drag to look. Wander wherever you like.">
-                  <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrow keys to walk, and drag to look. Wander
-                  wherever you like.
+                  <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrow keys to walk, and the mouse to look, as
+                  in a game. Wander wherever you like.
                 </span>
               </label>
             </div>
@@ -116,7 +197,9 @@ export default function Ruin({ classic }) {
               <input type="checkbox" data-sound-intro /> Play sound
             </label>
           </div>
-          <p className="ruin-intro__keys">Click or tap what is carved to read it. You can switch ways at any time, top right.</p>
+          <p className="ruin-intro__keys">
+            Click or tap what is carved to read it, and press M for the map. You can switch ways at any time, top right.
+          </p>
           <p className="ruin-intro__fallback">
             This walk needs WebGL 2, which this browser does not offer. The <a href={classic}>classic page</a> has all of it.
           </p>
@@ -129,6 +212,49 @@ export default function Ruin({ classic }) {
           <button className="ruin-card__close" type="submit" aria-label="Close">×</button>
         </form>
         <div className="ruin-card__body" data-card />
+      </dialog>
+
+      <dialog className="ruin-atlas" aria-labelledby="ruin-atlas-title">
+        <div className="ruin-atlas__map">
+          <canvas className="ruin-atlas__canvas" aria-hidden="true" data-atlas-canvas />
+          <p className="ruin-atlas__tip" aria-hidden="true" data-atlas-tip />
+        </div>
+        <div className="ruin-atlas__side">
+          <p className="ruin-atlas__eyebrow">The map</p>
+          <h2 id="ruin-atlas-title" className="ruin-atlas__title">The ruin, chamber by chamber</h2>
+          <ol className="ruin-atlas__rooms">
+            {CHAMBERS.map((name, i) => (
+              <li key={name}>
+                <button type="button" data-atlas-room={i}>
+                  <span className="ruin-atlas__num" aria-hidden="true">{ROMAN[i]}</span>
+                  <span className="ruin-atlas__room">
+                    <span className="ruin-atlas__name">{name}</span>
+                    <span className="ruin-atlas__holds">{HOLDS[i]}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+          <dl className="ruin-atlas__tally">
+            <div><dt>Traps sprung</dt><dd data-tally-traps>0</dd></div>
+            <div><dt>Read</dt><dd data-tally-read>0</dd></div>
+          </dl>
+          <ul className="ruin-atlas__legend">
+            {LEGEND.map(([label, icon]) => (
+              <li key={label}>
+                <svg viewBox="0 0 16 16" aria-hidden="true">{icon}</svg>
+                {label}
+              </li>
+            ))}
+          </ul>
+          <p className="ruin-atlas__keys">
+            Scroll to zoom and drag to move about. Click a chamber to go there, or a diamond to read it. <kbd>M</kbd> or{" "}
+            <kbd>Esc</kbd> closes the map.
+          </p>
+        </div>
+        <form method="dialog">
+          <button className="ruin-atlas__close" type="submit" aria-label="Close the map">×</button>
+        </form>
       </dialog>
 
       <aside className="ruin-contact" aria-label="Contact" inert>

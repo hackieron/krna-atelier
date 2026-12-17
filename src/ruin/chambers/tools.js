@@ -146,13 +146,13 @@ export async function build(ctx, z0) {
       { x: -2.3, z: zs, yaw: 90, hint: "The rest of the kit, by trade" },
       { x: 0, z: z1 + 1.2 },
     ],
-    triggers: [{ at: 1, fire }],
+    triggers: [{ at: 1, fire, kind: "plate" }],
     walk: {
       areas: [{ x0: -5.5, x1: 5.5, z0, z1 }],
       solids: [
         // the pillars only stand in the way once they are out of the floor
-        ...pillars.map((g, i) => ({ x: xs[i], z: zc, r: R * 1.2, on: () => g.position.y > -3.6 })),
-        { x: 4.3, z: z1 + 1.4, r: 0.6 },
+        ...pillars.map((g, i) => ({ x: xs[i], z: zc, r: R * 1.2, on: () => g.position.y > -3.6, kind: "stack", colour: ctx.colour })),
+        { x: 4.3, z: z1 + 1.4, r: 0.6, kind: "rubble" },
       ],
     },
   };

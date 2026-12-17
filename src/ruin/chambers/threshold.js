@@ -3,7 +3,7 @@
 // and the walk starts a few paces back on the sand. The ruin proper begins at
 // z = 0, the facade's face. A visitor roaming free has the sand in front of
 // the facade, out to its ends, and the pillars, braziers and fallen stones on
-// it stand in their way.
+// it stand in their way. The map draws the facade as a wall across the sand.
 import * as THREE from "three";
 import { profile } from "@/data.js";
 import { FONT_TITLE, GILT } from "../materials.js";
@@ -65,18 +65,22 @@ export async function build(ctx, z0) {
     ],
     triggers: [],
     walk: {
-      areas: [{ x0: -9.8, x1: 9.8, z0, z1: z0 + 17.3 }],
+      areas: [{ x0: -9.8, x1: 9.8, z0, z1: z0 + 17.3, floor: "sand" }],
       solids: [
-        { x: -3.3, z: z0 + 1.1, r: 0.55 },
-        { x: 3.3, z: z0 + 1.1, r: 0.55 },
-        { x: -6.6, z: z0 + 1.6, r: 0.55 },
-        { x: 6.4, z: z0 + 1.4, r: 0.55 },
-        { x: -2.3, z: z0 + 1.6, r: 0.3 },
-        { x: 2.3, z: z0 + 1.6, r: 0.3 },
-        { x: -6.2, z: z0 + 3, r: 1.0 },
-        { x: 7.5, z: z0 + 4.5, r: 0.8 },
-        { x: 2.4, z: z0 + 9, r: 0.6 },
-        { x: -5.2, z: z0 + 5.5, r: 0.75 },
+        { x: -3.3, z: z0 + 1.1, r: 0.55, kind: "pillar" },
+        { x: 3.3, z: z0 + 1.1, r: 0.55, kind: "pillar" },
+        { x: -6.6, z: z0 + 1.6, r: 0.55, kind: "pillar" },
+        { x: 6.4, z: z0 + 1.4, r: 0.55, kind: "pillar" },
+        { x: -2.3, z: z0 + 1.6, r: 0.3, kind: "brazier" },
+        { x: 2.3, z: z0 + 1.6, r: 0.3, kind: "brazier" },
+        { x: -6.2, z: z0 + 3, r: 1.0, kind: "rubble" },
+        { x: 7.5, z: z0 + 4.5, r: 0.8, kind: "rubble" },
+        { x: 2.4, z: z0 + 9, r: 0.6, kind: "rubble" },
+        { x: -5.2, z: z0 + 5.5, r: 0.75, kind: "drum" },
+      ],
+      lines: [
+        { x0: -10, z0, x1: -1.6, z1: z0, kind: "facade" },
+        { x0: 1.6, z0, x1: 10, z1: z0, kind: "facade" },
       ],
     },
   };

@@ -96,14 +96,14 @@ export async function build(ctx, z0) {
       { x: 1.55, z: zt, yaw: -90, pitch: 2 },
       { x: 0, z: z1 + 1.2 },
     ],
-    triggers: [{ at: 1, fire }],
+    triggers: [{ at: 1, fire, kind: "plate" }],
     walk: {
       areas: [{ x0: -5, x1: 5, z0, z1 }],
       solids: [
         // the recesses, with their stones and tablets
-        { x0: -5, x1: -4.0, z0: zt - 1.5, z1: zt + 1.5 },
-        { x0: 4.0, x1: 5, z0: zt - 1.5, z1: zt + 1.5 },
-        { x: 4.1, z: z1 + 1.2, r: 0.6 },
+        { x0: -5, x1: -4.0, z0: zt - 1.5, z1: zt + 1.5, kind: "recess" },
+        { x0: 4.0, x1: 5, z0: zt - 1.5, z1: zt + 1.5, kind: "recess" },
+        { x: 4.1, z: z1 + 1.2, r: 0.6, kind: "rubble" },
       ],
     },
   };

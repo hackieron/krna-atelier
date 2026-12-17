@@ -4,7 +4,9 @@
 // the torch in hand, the sky), compiles the shaders while the intro screen
 // is still up, and hands back a small API the HUD and the controls drive:
 // step(), go(), look(), pointer(), click(), ignite(), and for free roam
-// setMode(), press(), turn().
+// setMode(), press(), turn(). The map reads `plan` (the ground, the chambers,
+// the traps and every readable thing, laid out once) and `where` (the
+// visitor, the drone and the traps sprung, live).
 //
 // The visitor walks in one of two ways. On the path ("path"), moving is a
 // walk along the path through every step at one steady pace, with a footfall
@@ -261,7 +263,7 @@ export async function createWorld({ canvas, sound, reduced = false, onProgress =
     },
   };
 
-  const { steps, chambers, triggers, walk: ground } = await buildPath(ctx, (p) => onProgress(0.15 + p * 0.75));
+  const { steps, chambers, triggers, traps, walk: ground } = await buildPath(ctx, (p) => onProgress(0.15 + p * 0.75));
   const fired = new Set();
 
   // the ending's pieces: the sign in the sky, the projector on the ruin's
@@ -273,7 +275,7 @@ export async function createWorld({ canvas, sound, reduced = false, onProgress =
   const base = cloneWithMaterials(models.base);
   base.position.set(end.x, end.y - EYE, end.z - 9);
   scene.add(base);
-  ground.solids.push({ x: base.position.x, z: base.position.z, r: 0.5 });
+  ground.solids.push({ x: base.position.x, z: base.position.z, r: 0.5, kind: "projector", colour: chamberColours.at(-1), chamber: chambers.length - 1 });
   const roam = makeRoam(ground.areas, ground.solids);
   if (import.meta.env.DEV) {
     steps.forEach((s, i) => roam.free(s.x, s.z) || console.warn(`step ${i} stands where free roam can't`, s));
@@ -306,6 +308,34 @@ export async function createWorld({ canvas, sound, reduced = false, onProgress =
   const air = motes(coarse ? 200 : 380);
   scene.add(air);
   const pointsMats = [torch.sparks.material, air.material, dust.material, starSign.material];
+
+  // --- the map's plan ----------------------------------------------------------
+  // Every readable thing, once, where it stands (a knight's plaque rather than
+  // the knight), and the chamber it stands in. The holograms are drawn by
+  // their projectors.
+  const chamberAt = (z) => Math.max(0, chambers.findIndex((c) => z <= c.top && z > c.bottom));
+  const marks = [];
+  const markBox = new THREE.Box3();
+  const markAt = new THREE.Vector3();
+  for (const mesh of readables) {
+    const { id, extra } = mesh.userData.read;
+    if (/^(holo|power):/.test(id)) continue;
+    const had = marks.find((m) => m.id === id);
+    if (had && (had.carved || extra.glyph === false)) continue;
+    mesh.updateWorldMatrix(true, false);
+    markBox.setFromObject(mesh).getCenter(markAt);
+    const kind = /^read-(name|summary)$/.test(id) ? "inscription" : id.startsWith("read-project") ? "scroll" : id.startsWith("read-stack") ? "pillar" : id.startsWith("read-agent") ? "plaque" : id === "read-skills" ? "slab" : "tablet";
+    const mark = { id, kind, x: markAt.x, z: markAt.z, chamber: chamberAt(markAt.z), carved: extra.glyph !== false };
+    if (had) Object.assign(had, mark);
+    else marks.push(mark);
+  }
+  const plan = {
+    ground,
+    chambers,
+    marks,
+    traps: traps.map((t) => ({ ...t, x: steps[t.at].x, z: steps[t.at].z, chamber: steps[t.at].chamber })),
+    route: steps.map((s) => ({ x: s.x, z: s.z, chamber: s.chamber })),
+  };
 
   // --- post-processing -----------------------------------------------------
   let portrait = false;
@@ -911,11 +941,27 @@ export async function createWorld({ canvas, sound, reduced = false, onProgress =
       held.clear();
       me.nudge = 0;
     },
-    // free roam: a drag turns the head, in pixels
-    turn(dx, dy) {
+    // free roam: a drag (or, with the pointer locked, the mouse itself) turns
+    // the head, in pixels, at `k` radians a pixel
+    turn(dx, dy, k = 0.0045) {
       if (mode !== "free") return;
-      me.yaw -= dx * 0.0045;
-      me.pitch = clampPitch(me.pitch - dy * 0.0035);
+      me.yaw -= dx * k;
+      me.pitch = clampPitch(me.pitch - dy * k * 0.8);
+    },
+    plan,
+    // where the visitor is and looks (with the horizontal field of view), the
+    // step they are at, the drone, and which traps have gone off
+    get where() {
+      return {
+        x: pose.x,
+        z: pose.z,
+        yaw: pose.yaw + look.yaw,
+        fov: 2 * Math.atan(Math.tan((camera.fov * DEG) / 2) * camera.aspect),
+        index,
+        chamber: steps[index].chamber,
+        fired,
+        drone: drone.state.awake > 0.5 ? { x: drone.group.position.x, z: drone.group.position.z } : null,
+      };
     },
     ignite() {
       sound.ignite();
@@ -934,8 +980,12 @@ export async function createWorld({ canvas, sound, reduced = false, onProgress =
     recentre() {
       look.drag = 0;
     },
+    // light up what is under the pointer, and say what it is: "holo" for a
+    // powered hologram, "read" for anything else that can be clicked
     pointer(nx, ny) {
       setHover(pick(nx, ny));
+      if (!hovered) return null;
+      return hovered.userData.read.extra.gallery?.on ? "holo" : "read";
     },
     // the powered hologram under the pointer, if any
     holoAt(nx, ny) {

@@ -12,7 +12,10 @@
 // Each chamber also hands back its ground for free roam (`walk`: the floor's
 // areas and the solids on it; roam.js reads them), and each tunnel adds a
 // strip of floor that runs a metre into the rooms either end, through their
-// doorways.
+// doorways. The map (map.js) draws the same ground, so every area, solid and
+// line is tagged with its chamber, each solid with its kind (a pillar, a
+// brazier, an alcove...), each trap with its own (a plate, a pad, a ward or
+// the stars), and each chamber keeps its extent along the walk.
 import { workflow } from "@/data.js";
 import { EYE } from "./corridor.js";
 import * as threshold from "./chambers/threshold.js";
@@ -39,6 +42,8 @@ export async function buildPath(ctx, onProgress = () => {}) {
   const triggers = new Map();
   const areas = [];
   const solids = [];
+  const lines = [];
+  const traps = [];
   let z = 0;
   for (const [i, mod] of ORDER.entries()) {
     const tunnel = TUNNELS[i];
@@ -51,9 +56,10 @@ export async function buildPath(ctx, onProgress = () => {}) {
       const ramp = { colours: workflow.steps.slice(0, 5).map((a) => a.accent), z0: z - tunnel - 4.2, z1: z - tunnel - 12.6 };
       ctx.kit.mats = { ...ctx.mats, ashlar: ctx.mats.tech(0xffffff, { ramp, strength: 1.4 }) };
     } else ctx.kit.mats = { ...ctx.mats, ashlar: ctx.mats.tech(colour, { strength: mod === exit ? 0.6 : 1.0 }) };
+    const top = z;
     if (tunnel) {
       ctx.kit.corridor(z, z - tunnel);
-      areas.push({ x0: -1.6, x1: 1.6, z0: z + 1, z1: z - tunnel - 1 });
+      areas.push({ x0: -1.6, x1: 1.6, z0: z + 1, z1: z - tunnel - 1, floor: "tunnel", chamber: i });
       const n = Math.max(1, Math.round(tunnel / 3));
       for (let k = 0; k < n; k++) {
         steps.push({
@@ -72,13 +78,20 @@ export async function buildPath(ctx, onProgress = () => {}) {
     }
     const c = await mod.build(ctx, z);
     const first = steps.length;
-    chambers.push({ id: c.id, name: c.name, first, z });
+    // the chamber runs from the mouth of its tunnel to its far wall (the way
+    // in has its sand in front, the way out its open top beyond)
+    chambers.push({ id: c.id, name: c.name, first, z, top: i === 0 ? Infinity : top, bottom: i === ORDER.length - 1 ? -Infinity : z - c.length, colour });
     c.steps.forEach((s, k) => steps.push({ y: EYE, yaw: 0, pitch: 0, sky: 0, ...s, chamber: i, local: k }));
-    for (const t of c.triggers) triggers.set(first + t.at, t.fire);
-    areas.push(...c.walk.areas);
-    solids.push(...c.walk.solids);
+    for (const t of c.triggers) {
+      triggers.set(first + t.at, t.fire);
+      traps.push({ at: first + t.at, kind: t.kind ?? "plate" });
+    }
+    const tag = (list) => list.map((o) => ({ ...o, chamber: i }));
+    areas.push(...tag(c.walk.areas));
+    solids.push(...tag(c.walk.solids));
+    lines.push(...tag(c.walk.lines ?? []));
     z -= c.length;
     onProgress((i + 1) / ORDER.length);
   }
-  return { steps, chambers, triggers, walk: { areas, solids }, end: z };
+  return { steps, chambers, triggers, traps, walk: { areas, solids, lines }, end: z };
 }
