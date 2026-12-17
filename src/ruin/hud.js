@@ -17,7 +17,7 @@ const coarse = matchMedia("(pointer: coarse)").matches;
 // how to move, for the hint line
 const HOW = {
   path: coarse ? "Swipe up or press the arrow to walk" : "Scroll, swipe or press ↑ to walk",
-  free: coarse ? "Hold the arrow to walk. Drag to look" : "W A S D to walk, the mouse to look. M for the map",
+  free: coarse ? "Hold the arrow to walk. Drag to look" : "W A S D to walk, the mouse to look. Esc for the cursor, M for the map",
 };
 export const MODES = ["path", "free"];
 
